@@ -15,8 +15,7 @@
 }
 *{box-sizing:border-box}
 body{
-margin:0;
-background:radial-gradient(ellipse at 50% -15%,#352642 0,#11101b 38%,var(--bg) 75%);
+margin:0;background:radial-gradient(ellipse at 50% -15%,#352642 0,#11101b 38%,var(--bg) 75%);
 color:#f7f3fa;font-family:Tahoma,Arial,sans-serif;min-height:100vh
 }
 button,input{font:inherit}
@@ -28,8 +27,8 @@ button{cursor:pointer;border:0}
 .crown{
 width:48px;height:48px;border-radius:16px;
 background:linear-gradient(145deg,#f7dfa0,#a8752c);
-display:grid;place-items:center;color:#24172a;
-font-size:25px;box-shadow:0 8px 28px #d4a84b35
+display:grid;place-items:center;color:#24172a;font-size:25px;
+box-shadow:0 8px 28px #d4a84b35
 }
 .brand strong{display:block;color:var(--gold);font-size:21px;letter-spacing:1px}
 .brand small{color:var(--muted);font-size:11px}
@@ -75,7 +74,7 @@ color:#211626;font-weight:bold;margin:6px 0;box-shadow:0 6px 18px #b58b3a22
 .coin{margin-right:auto;background:#292333;color:var(--gold);padding:8px 11px;border-radius:12px;font-size:12px}
 .room{display:flex;align-items:center;gap:12px;background:#201e2c;border:1px solid #3c3447;padding:14px;border-radius:16px;margin:10px 0}
 .roomIcon{width:47px;height:47px;border-radius:15px;background:#3a2b3c;display:grid;place-items:center;font-size:23px}
-.roomInfo{flex:1}
+.roomInfo{flex:1;min-width:0}
 .roomInfo b{display:block}
 .roomInfo small{color:var(--muted);font-size:11px}
 .join{background:#3a3038;color:var(--gold);border:1px solid #755b3b;border-radius:11px;padding:10px 12px}
@@ -101,8 +100,6 @@ display:flex;justify-content:center
 .nav.active{color:var(--gold);background:#292333}
 .foot{text-align:center;color:#696475;font-size:10px;padding:18px 0}
 .hint{border-right:3px solid var(--gold2);padding:8px 11px;background:#211e29;color:#c9c1d0;border-radius:8px;font-size:11px;line-height:1.7}
-
-/* نظام الإطارات الملكية */
 .avatarWrap{
 width:86px;height:86px;position:relative;flex-shrink:0;
 display:grid;place-items:center;isolation:isolate
@@ -129,6 +126,15 @@ color:#ffe6a0;background:linear-gradient(120deg,#30200e,#59401c);
 font-size:11px;font-weight:bold;box-shadow:0 0 12px #e8c47733
 }
 .ownerBadge .ownerCrown{font-size:16px;filter:drop-shadow(0 0 4px #f4d47b)}
+.ownerUserCard{border:1px solid #51432f;background:#1a1722;border-radius:15px;padding:13px;margin:10px 0}
+.ownerUserCard .userEmail{font-size:12px;color:#c2b9cb;overflow-wrap:anywhere;margin-top:5px}
+.ownerUserCard .userUid{font-size:10px;color:#81798b;overflow-wrap:anywhere;margin-top:5px}
+.ownerControls{display:flex;gap:8px;margin-top:12px}
+.ownerControls button{flex:1;padding:10px 5px;border-radius:10px;font-size:12px}
+.levelUp{background:linear-gradient(110deg,#9d702d,#f0d58f);color:#211626}
+.levelDown{background:#292333;color:#eee;border:1px solid #594735}
+.ownerLevel{color:var(--gold);font-size:12px;margin-top:8px}
+@media(max-width:390px){.profile{gap:8px}.avatarWrap{width:74px;height:74px}.avatarWrap .avatar{width:56px;height:56px}.coin{padding:7px;font-size:11px}}
 </style>
 </head>
 <body>
@@ -171,11 +177,11 @@ font-size:11px;font-weight:bold;box-shadow:0 0 12px #e8c47733
 <b id="homeName">عضو وصال</b>
 <div class="muted" id="homeEmail"></div>
 <div><span class="levelBadge" id="homeLevel">✦ المستوى 1</span></div>
-<div class="ownerBadge hidden" id="homeOwnerBadge"><span class="ownerCrown">♛</span> مالك التطبيق</div>
+<div class="ownerBadge hidden" id="homeOwnerBadge"><span class="ownerCrown">♛</span> مالك التطبيق · MAX</div>
 <button class="btn soft hidden" id="ownerPanelButton" onclick="toggleOwnerPanel()">👑 لوحة المالك</button>
 <div class="card hidden" id="ownerPanel">
 <h3>إدارة أعضاء وصال</h3>
-<p class="muted">قائمة الحسابات المسجلة في التطبيق.</p>
+<p class="muted">عرض الحسابات المسجلة والتحكم بمستويات الأعضاء من 1 إلى 50.</p>
 <button class="btn" id="loadUsersButton" onclick="loadOwnerUsers()">عرض / تحديث الأعضاء</button>
 <p class="status" id="ownerUsersStatus"></p>
 <div id="ownerUsersList"></div>
@@ -211,7 +217,7 @@ font-size:11px;font-weight:bold;box-shadow:0 0 12px #e8c47733
 <b id="profileNamePreview">عضو وصال</b>
 <div class="muted" id="profileEmail"></div>
 <div><span class="levelBadge" id="profileLevel">✦ المستوى 1</span></div>
-<div class="ownerBadge hidden" id="profileOwnerBadge"><span class="ownerCrown">♛</span> مالك التطبيق</div>
+<div class="ownerBadge hidden" id="profileOwnerBadge"><span class="ownerCrown">♛</span> مالك التطبيق · MAX</div>
 </div>
 </div>
 <div class="field"><label>الاسم الظاهر</label><input id="displayName" maxlength="30" placeholder="اكتب اسمك"></div>
@@ -241,7 +247,6 @@ font-size:11px;font-weight:bold;box-shadow:0 0 12px #e8c47733
 </div>
 </div>
 </section>
-
 <div class="foot">WISAL LIVE © جميع الحقوق محفوظة</div>
 </div>
 
@@ -256,7 +261,6 @@ font-size:11px;font-weight:bold;box-shadow:0 0 12px #e8c47733
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-
 <script>
 'use strict';
 
@@ -281,78 +285,159 @@ const WISAL_API='https://wisal-live-server.onrender.com';
 let serverIdentity=null;
 
 async function syncOwnerStatus(user){
-  serverIdentity=null;
-
-  let token=await user.getIdToken();
-
-  const activation=await fetch(WISAL_API+'/api/owner/activate',{
-    method:'POST',
-    headers:{Authorization:'Bearer '+token}
-  });
-
-  if(activation.ok){
-    token=await user.getIdToken(true);
-  }
-
-  const response=await fetch(WISAL_API+'/api/me',{
-    headers:{Authorization:'Bearer '+token}
-  });
-
-  if(!response.ok){
-    throw new Error('تعذر التحقق من صلاحيات الحساب');
-  }
-
-  serverIdentity=await response.json();
+serverIdentity=null;
+let token=await user.getIdToken();
+const activation=await fetch(WISAL_API+'/api/owner/activate',{
+method:'POST',headers:{Authorization:'Bearer '+token}
+});
+if(activation.ok)token=await user.getIdToken(true);
+const response=await fetch(WISAL_API+'/api/me',{
+headers:{Authorization:'Bearer '+token}
+});
+if(!response.ok)throw new Error('تعذر التحقق من صلاحيات الحساب');
+serverIdentity=await response.json();
 }
 
 function toggleOwnerPanel(){
-  if(serverIdentity?.isOwner!==true){
-    alert('هذه اللوحة خاصة بمالك التطبيق فقط');
-    return;
-  }
-  $('ownerPanel')?.classList.toggle('hidden');
+if(serverIdentity?.isOwner!==true){
+alert('هذه اللوحة خاصة بمالك التطبيق فقط');return;
+}
+$('ownerPanel').classList.toggle('hidden');
+}
+
+function safeText(value){
+return String(value??'');
 }
 
 async function loadOwnerUsers(){
-  const status=$('ownerUsersStatus');
-  const list=$('ownerUsersList');
-  const button=$('loadUsersButton');
+const status=$('ownerUsersStatus');
+const list=$('ownerUsersList');
+const button=$('loadUsersButton');
 
-  if(serverIdentity?.isOwner!==true){
-    status.textContent='غير مصرح لك.';
-    return;
-  }
+if(serverIdentity?.isOwner!==true){
+status.textContent='غير مصرح لك.';
+return;
+}
 
-  try{
-    status.textContent='جارٍ تحميل الأعضاء...';
-    button.disabled=true;
+try{
+status.textContent='جارٍ تحميل الأعضاء...';
+button.disabled=true;
+list.replaceChildren();
 
-    const token=await auth.currentUser.getIdToken(true);
-    const response=await fetch(WISAL_API+'/api/owner/users',{
-      headers:{Authorization:'Bearer '+token}
-    });
+const token=await auth.currentUser.getIdToken(true);
+const response=await fetch(WISAL_API+'/api/owner/users',{
+headers:{Authorization:'Bearer '+token}
+});
+const data=await response.json();
 
-    const data=await response.json();
-    if(!response.ok) throw new Error(data.error||'تعذر تحميل الأعضاء');
+if(!response.ok)throw new Error(data.error||'تعذر تحميل الأعضاء');
 
-    const users=Array.isArray(data)?data:data.users;
-    if(!Array.isArray(users)) throw new Error('بيانات الأعضاء غير صحيحة');
+const users=Array.isArray(data)?data:data.users;
+if(!Array.isArray(users))throw new Error('صيغة بيانات الأعضاء غير صحيحة');
 
-    list.innerHTML=users.map(u=>`
-      <div class="card" style="margin-top:10px">
-        <b>${String(u.displayName||'عضو وصال').replace(/[&<>"']/g,'')}</b>
-        <div>${String(u.email||'').replace(/[&<>"']/g,'')}</div>
-        <small>UID: ${String(u.uid||'').replace(/[&<>"']/g,'')}</small>
-        <div>${u.disabled?'الحساب معطل':'الحساب نشط'}</div>
-      </div>
-    `).join('');
+if(users.length===0){
+status.textContent='لا يوجد أعضاء لعرضهم حالياً.';
+return;
+}
 
-    status.textContent='عدد الأعضاء: '+users.length;
-  }catch(e){
-    status.textContent=e.message||'حدث خطأ';
-  }finally{
-    button.disabled=false;
-  }
+users.forEach(u=>{
+const uid=safeText(u.uid);
+const isOwner=uid===serverIdentity.uid;
+const level=isOwner?50:Math.max(1,Math.min(50,Number(u.level)||1));
+
+const card=document.createElement('div');
+card.className='ownerUserCard';
+
+const name=document.createElement('b');
+name.textContent=u.displayName||'عضو وصال';
+
+const email=document.createElement('div');
+email.className='userEmail';
+email.textContent=u.email||'بدون بريد إلكتروني';
+
+const levelText=document.createElement('div');
+levelText.className='ownerLevel';
+levelText.textContent=isOwner?'👑 مالك التطبيق · MAX 50':'✦ المستوى '+level+' من 50';
+
+const state=document.createElement('div');
+state.className='muted';
+state.textContent=u.disabled?'الحساب معطل':'الحساب نشط';
+
+card.append(name,email,levelText,state);
+
+if(!isOwner){
+const controls=document.createElement('div');
+controls.className='ownerControls';
+
+const down=document.createElement('button');
+down.className='levelDown';
+down.textContent='− خفض المستوى';
+down.disabled=level<=1;
+
+const up=document.createElement('button');
+up.className='levelUp';
+up.textContent='+ رفع المستوى';
+up.disabled=level>=50;
+
+down.onclick=()=>changeMemberLevel(uid,level-1,down,up);
+up.onclick=()=>changeMemberLevel(uid,level+1,down,up);
+
+controls.append(down,up);
+card.append(controls);
+}
+
+list.append(card);
+});
+
+status.textContent='عدد الحسابات المعروضة: '+users.length+
+(users.length>=100?' · قد توجد حسابات أخرى بعد أول 100 حساب.':'');
+
+}catch(e){
+status.textContent=e.message||'حدث خطأ أثناء تحميل الأعضاء';
+}finally{
+button.disabled=false;
+}
+}
+
+async function changeMemberLevel(uid,newLevel,btn1,btn2){
+if(serverIdentity?.isOwner!==true){
+alert('هذه الصلاحية للمالك فقط');return;
+}
+if(!uid||uid===serverIdentity.uid){
+alert('لا يمكن تغيير مستوى مالك التطبيق');return;
+}
+if(!Number.isInteger(newLevel)||newLevel<1||newLevel>50){
+alert('المستوى يجب أن يكون بين 1 و50');return;
+}
+
+try{
+btn1.disabled=true;
+btn2.disabled=true;
+$('ownerUsersStatus').textContent='جارٍ تحديث المستوى...';
+
+const token=await auth.currentUser.getIdToken(true);
+const response=await fetch(
+WISAL_API+'/api/owner/users/'+encodeURIComponent(uid)+'/level',
+{
+method:'POST',
+headers:{
+Authorization:'Bearer '+token,
+'Content-Type':'application/json'
+},
+body:JSON.stringify({level:newLevel})
+}
+);
+const data=await response.json();
+
+if(!response.ok)throw new Error(data.error||'تعذر تحديث المستوى');
+
+$('ownerUsersStatus').textContent='تم تحديث المستوى إلى '+newLevel+' بنجاح.';
+await loadOwnerUsers();
+}catch(e){
+alert(e.message||'حدث خطأ أثناء تحديث المستوى');
+btn1.disabled=false;
+btn2.disabled=false;
+}
 }
 
 const fallbackPhoto='data:image/svg+xml;charset=UTF-8,'+
@@ -385,7 +470,6 @@ const map={
 return map[c]||e.message||'حدث خطأ غير معروف.';
 }
 
-/* نظام المستويات والإطارات من 1 إلى 50 */
 function getWisalTier(level){
 const n=Math.max(1,Math.min(50,Number(level)||1));
 if(n<=5)return {name:'برونزي',a:'#b87943',b:'#f2c08a'};
@@ -414,20 +498,14 @@ const y=60+Math.sin(angle)*49;
 gems+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${3+(n%3)}" fill="${b}" stroke="${a}" stroke-width="1.5"/>`;
 }
 const crownHeight=8+(n%8);
-const svg=`
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
-<defs>
-<linearGradient id="frameGradient" x1="0" y1="0" x2="1" y2="1">
+const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+<defs><linearGradient id="frameGradient" x1="0" y1="0" x2="1" y2="1">
 <stop stop-color="${b}"/><stop offset=".5" stop-color="${a}"/><stop offset="1" stop-color="#21172b"/>
-</linearGradient>
-</defs>
-<rect x="7" y="12" width="106" height="100" rx="${20+n%12}"
-fill="none" stroke="url(#frameGradient)" stroke-width="${4+n%3}"/>
-<rect x="13" y="18" width="94" height="88" rx="18"
-fill="none" stroke="${b}" stroke-width="1.5" stroke-dasharray="${2+n%5} 3"/>
+</linearGradient></defs>
+<rect x="7" y="12" width="106" height="100" rx="${20+n%12}" fill="none" stroke="url(#frameGradient)" stroke-width="${4+n%3}"/>
+<rect x="13" y="18" width="94" height="88" rx="18" fill="none" stroke="${b}" stroke-width="1.5" stroke-dasharray="${2+n%5} 3"/>
 ${gems}
-<path d="M37 18 L45 ${crownHeight} L60 17 L75 ${crownHeight} L83 18"
-fill="none" stroke="${b}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M37 18 L45 ${crownHeight} L60 17 L75 ${crownHeight} L83 18" fill="none" stroke="${b}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="60" cy="${crownHeight}" r="4" fill="${b}"/>
 <path d="M43 103 L60 115 L77 103" fill="none" stroke="${a}" stroke-width="3"/>
 <path d="M48 9 L60 2 L72 9" fill="none" stroke="${b}" stroke-width="2"/>
@@ -435,35 +513,27 @@ fill="none" stroke="${b}" stroke-width="3" stroke-linecap="round" stroke-linejoi
 return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
 }
 
-/* تحديث بيانات الملف وإظهار لوحة المالك */
 function updateProfileUI(){
 const name=profile.displayName||'عضو وصال';
 const photo=profile.photo||fallbackPhoto;
-const level=Math.max(1,Math.min(50,Number(profile.level)||1));
+const isOwner=serverIdentity?.isOwner===true;
+const level=isOwner?50:Math.max(1,Math.min(50,Number(profile.level)||1));
 const tier=getWisalTier(level);
 
 ['homePhoto','profilePhoto'].forEach(id=>$(id).src=photo);
 $('homeFrame').src=makeWisalFrame(level);
 $('profileFrame').src=makeWisalFrame(level);
-
 $('homeName').textContent=name;
 $('profileNamePreview').textContent=name;
-
 $('homeLevel').textContent='✦ المستوى '+level+' · '+tier.name;
 $('profileLevel').textContent='✦ المستوى '+level+' · '+tier.name;
-
 $('homeLevel').style.setProperty('--frame-b',tier.b);
 $('profileLevel').style.setProperty('--frame-b',tier.b);
-
-const isOwner=serverIdentity?.isOwner===true;
 
 $('homeOwnerBadge').classList.toggle('hidden',!isOwner);
 $('profileOwnerBadge').classList.toggle('hidden',!isOwner);
 $('ownerPanelButton').classList.toggle('hidden',!isOwner);
-
-if(!isOwner){
-  $('ownerPanel').classList.add('hidden');
-}
+if(!isOwner)$('ownerPanel').classList.add('hidden');
 
 $('displayName').value=name;
 $('homeEmail').textContent=currentUser.email||'';
@@ -485,11 +555,9 @@ async function submitAuth(){
 if(!auth)return;
 const email=$('email').value.trim(),password=$('password').value;
 if(!email||password.length<6){
-setStatus('authStatus','أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل.');
-return;
+setStatus('authStatus','أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل.');return;
 }
-const btn=$('authSubmit');
-btn.disabled=true;
+const btn=$('authSubmit');btn.disabled=true;
 setStatus('authStatus','جارٍ تنفيذ الطلب...');
 try{
 if(authMode==='signup')await auth.createUserWithEmailAndPassword(email,password);
@@ -563,16 +631,14 @@ async function saveProfile(){
 if(!currentUser)return;
 const name=$('displayName').value.trim();
 if(name.length<2){
-setStatus('profileStatus','الاسم يجب أن يتكون من حرفين على الأقل.');
-return;
+setStatus('profileStatus','الاسم يجب أن يتكون من حرفين على الأقل.');return;
 }
 try{
 const data={displayName:name};
 if(photoData)data.photo=photoData;
 await db.collection('users').doc(currentUser.uid).set(data,{merge:true});
 profile={...profile,...data};
-photoData='';
-$('photoFile').value='';
+photoData='';$('photoFile').value='';
 updateProfileUI();
 setStatus('profileStatus','تم حفظ الملف الشخصي بنجاح.');
 }catch(e){setStatus('profileStatus',explainError(e))}
@@ -589,10 +655,10 @@ $('roomView').classList.remove('hidden');
 $('roomHeading').textContent=title;
 $('messages').replaceChildren();
 setStatus('chatStatus','');
+
 chatStop=db.collection('rooms').doc(id).collection('messages')
 .orderBy('createdAt','asc').limitToLast(100).onSnapshot(s=>{
-const box=$('messages');
-box.replaceChildren();
+const box=$('messages');box.replaceChildren();
 s.forEach(d=>{
 const m=d.data(),item=document.createElement('div');
 const b=document.createElement('strong'),p=document.createElement('p');
@@ -638,8 +704,7 @@ type,data,createdAt:firebase.firestore.FieldValue.serverTimestamp()
 function peerFor(uid,session){
 if(peers[uid]&&remoteSessions[uid]===session)return peers[uid];
 if(peers[uid])peers[uid].close();
-remoteSessions[uid]=session;
-pendingIce[uid]=[];
+remoteSessions[uid]=session;pendingIce[uid]=[];
 const pc=new RTCPeerConnection(rtcConfig);
 peers[uid]=pc;
 localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
@@ -650,9 +715,7 @@ pc.ontrack=e=>{
 let audio=$('audio_'+uid);
 if(!audio){
 audio=document.createElement('audio');
-audio.id='audio_'+uid;
-audio.autoplay=true;
-audio.playsInline=true;
+audio.id='audio_'+uid;audio.autoplay=true;audio.playsInline=true;
 document.body.append(audio);
 }
 audio.srcObject=e.streams[0];
@@ -708,8 +771,7 @@ setStatus('voiceStatus','تعذر إكمال الاتصال: '+explainError(e));
 async function startVoice(){
 if(!currentUser||!currentRoom||localStream)return;
 if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-setStatus('voiceStatus','المتصفح لا يدعم الميكروفون أو أن الموقع ليس عبر HTTPS.');
-return;
+setStatus('voiceStatus','المتصفح لا يدعم الميكروفون أو أن الموقع ليس عبر HTTPS.');return;
 }
 setStatus('voiceStatus','بانتظار إذن الميكروفون...');
 try{
@@ -733,17 +795,12 @@ const active={};
 snap.forEach(d=>{
 if(d.id!==currentUser.uid&&d.data().sessionId)active[d.id]=d.data();
 });
-const list=$('membersList');
-list.replaceChildren();
+const list=$('membersList');list.replaceChildren();
 const self=document.createElement('div');
-self.className='member';
-self.textContent='🎙️ أنت داخل الغرفة';
-list.append(self);
+self.className='member';self.textContent='🎙️ أنت داخل الغرفة';list.append(self);
 Object.entries(active).forEach(([uid,m])=>{
 const el=document.createElement('div');
-el.className='member';
-el.textContent='👤 '+(m.name||'عضو');
-list.append(el);
+el.className='member';el.textContent='👤 '+(m.name||'عضو');list.append(el);
 });
 for(const uid of Object.keys(peers)){
 if(!active[uid]||remoteSessions[uid]!==active[uid].sessionId){
@@ -843,26 +900,25 @@ currentUser=user;
 $('authView').classList.toggle('hidden',!!user);
 $('appView').classList.toggle('hidden',!user);
 $('bottomNav').classList.toggle('hidden',!user);
+
 if(!user){
 if(currentRoom)await leaveRoomIfNeeded();
-serverIdentity=null;
+serverIdentity=null;profile={};
 return;
 }
+
 try{
 profile=await ensureProfile(user);
-
 try{
-  await syncOwnerStatus(user);
-
-  if(serverIdentity?.isOwner){
-    profile.role='owner';
-    profile.isOwner=true;
-    profile.level=50;
-  }
-}catch(e){
-  console.error('WISAL API:',e);
+await syncOwnerStatus(user);
+if(serverIdentity?.isOwner){
+profile.role='owner';
+profile.isOwner=true;
+profile.level=50;
 }
-
+}catch(e){
+console.error('WISAL API:',e);
+}
 updateProfileUI();
 showPage('home');
 }catch(e){

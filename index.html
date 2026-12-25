@@ -7,63 +7,67 @@
 <title>WISAL LIVE | وصال لايف</title>
 <style>
 :root{
-  --bg:#090711; --panel:#171322; --gold:#e9bd65; --gold2:#ffe1a0;
-  --text:#fff8ee; --muted:#aaa0b5; --border:rgba(233,189,101,.22);
+  --bg:#090711; --panel:#171322; --panel2:#241a35; --gold:#e9bd65; --gold2:#ffe1a0;
+  --purple:#8c55c9; --text:#fff8ee; --muted:#b5abc2; --border:rgba(233,189,101,.24);
+  --ok:#6be3a4; --danger:#c93b5b;
 }
 *{box-sizing:border-box}
-body{
-  margin:0; color:var(--text); font-family:Tahoma,Arial,sans-serif; line-height:1.65;
-  background:radial-gradient(ellipse at top,#352044 0%,transparent 48%),var(--bg);
-}
+html,body{margin:0;min-height:100%;color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.65;
+  background:radial-gradient(circle at 50% -10%,#4b2663 0%,#160e24 45%,var(--bg) 100%)}
 button,input,select{font:inherit}
-button{
-  cursor:pointer; border:0; border-radius:13px; padding:11px 16px; font-weight:700;
-  color:#21162a; background:linear-gradient(135deg,#ffe4a8,#d9a94f);
-}
-button.alt{background:#30233d; color:var(--text); border:1px solid var(--border)}
-button.soft{background:transparent; color:var(--gold2); border:1px solid var(--border)}
-button.deny{background:#8b2947; color:#fff}
-button:disabled{opacity:.5; cursor:not-allowed}
-input,select{
-  width:100%; padding:12px; margin:6px 0; color:#fff; background:#100d19;
-  border:1px solid var(--border); border-radius:12px; outline:none;
-}
+button{cursor:pointer;border:0;border-radius:13px;padding:10px 15px;font-weight:700;
+  color:#21152b;background:linear-gradient(135deg,#ffe5ab,#d6a347);transition:.15s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.alt{background:#2d213d;color:var(--text);border:1px solid var(--border)}
+button.soft{background:transparent;color:var(--gold2);border:1px solid var(--border)}
+button.danger{background:var(--danger);color:#fff}
+input,select{width:100%;padding:12px;margin:6px 0;color:#fff;background:#100c1a;
+  border:1px solid var(--border);border-radius:12px;outline:none}
+input:focus,select:focus{border-color:var(--gold)}
 .hidden{display:none!important}
-.shell{max-width:660px; margin:auto; padding:0 14px 96px}
-.top,.card,.hero,#roomPage{border:1px solid var(--border); background:linear-gradient(145deg,#1d172a,#14101d)}
-.top{display:flex; justify-content:space-between; align-items:center; padding:16px; margin-top:12px; border-radius:20px}
-.brand{display:flex; align-items:center; gap:10px}
-.crown{display:grid; place-items:center; width:44px; height:44px; border-radius:14px; background:#31223e; color:var(--gold2); font-size:24px}
-.hero{text-align:center; padding:24px 16px; margin:14px 0; border-radius:22px}
-.card,#roomPage{padding:16px; margin:12px 0; border-radius:20px}
-.muted{color:var(--muted); font-size:13px}
-.status{color:var(--gold2); font-size:13px; margin-top:8px; min-height:18px}
-.profile{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
-.avatarWrap{position:relative; width:68px; height:68px; flex-shrink:0}
-.avatar{width:68px; height:68px; border-radius:50%; object-fit:cover; border:2px solid var(--gold); background:#2c2038}
-.frame-gold{box-shadow:0 0 0 3px #ffe1a0,0 0 16px rgba(233,189,101,.75)}
-.frame-vip{box-shadow:0 0 0 3px #b67cff,0 0 16px rgba(182,124,255,.75)}
-.pill{display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; background:#2c2038; color:var(--gold2); border:1px solid var(--border)}
-.coin{background:#30233d; color:var(--gold2); border:1px solid var(--border); padding:8px 12px; border-radius:12px; font-weight:700}
-.tabs{display:flex; gap:8px; margin:14px 0}
-.tab{flex:1; background:#30233d; color:var(--text); border:1px solid var(--border)}
-.tab.active{background:linear-gradient(135deg,#ffe4a8,#d9a94f); color:#21162a}
-.room,.rowCard{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px; margin:10px 0; border-radius:16px; background:#251c33; border:1px solid var(--border)}
-.entryBanner{
-  padding:11px 14px; margin:10px 0; border-radius:15px; font-weight:700; color:var(--gold2);
-  background:linear-gradient(90deg,#4a2e16,#291a3b); border:1px solid var(--gold);
-}
-.grid2{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
-.giftBar{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
-.giftBtn{flex:1; min-width:110px}
-.chatbox{max-height:260px; overflow-y:auto; padding:10px; border-radius:14px; background:#100d19; border:1px solid var(--border)}
-.bubble{padding:9px 12px; margin:7px 0; border-radius:12px; background:#281f37}
-.bubble.gift{background:linear-gradient(135deg,#47311d,#2b1c3b); border:1px solid var(--gold)}
-.chatrow{display:flex; gap:8px; margin-top:10px}
-.bottom{position:fixed; bottom:0; left:0; right:0; background:#100d19f5; border-top:1px solid var(--border); padding:8px 12px}
-.bottomin{display:flex; gap:8px; max-width:660px; margin:auto}
-.bottomin button{flex:1; background:transparent; color:var(--muted)}
-.bottomin button.active{background:#30233d; color:var(--gold2)}
+.shell{max-width:680px;margin:auto;padding:12px 14px 104px}
+.card,.hero,.top,#roomPage{background:linear-gradient(155deg,rgba(36,26,53,.94),rgba(17,13,27,.96));
+  border:1px solid var(--border);border-radius:20px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px}
+.brand{display:flex;align-items:center;gap:11px}
+.crown{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;
+  background:#332245;color:var(--gold2);font-size:24px;border:1px solid var(--gold)}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;
+  font-size:11px;background:#2f2140;color:var(--gold2);border:1px solid var(--border)}
+.ok{color:var(--ok)}
+.hero{padding:22px 16px;margin:12px 0;text-align:center}
+.hero h1{margin:0 0 6px;color:var(--gold2);font-size:24px}
+.card,#roomPage{padding:16px;margin:12px 0}
+h2,h3,h4{margin:0 0 10px;color:var(--gold2)}
+.muted{color:var(--muted);font-size:13px}
+.status{color:var(--gold2);font-size:13px;margin-top:8px;min-height:18px}
+.profile{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.avatar{width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);background:#2d213d}
+.frame-gold{box-shadow:0 0 0 3px #ffe1a0,0 0 18px rgba(233,189,101,.8)}
+.frame-vip{box-shadow:0 0 0 3px #c28bff,0 0 18px rgba(194,139,255,.85)}
+.coin{background:#2d213d;color:var(--gold2);border:1px solid var(--border);padding:8px 12px;border-radius:12px;font-weight:700}
+.tabs{display:flex;gap:8px;margin:12px 0}
+.tab{flex:1;background:#251b33;color:var(--text);border:1px solid var(--border)}
+.tab.active{background:linear-gradient(135deg,#ffe5ab,#d6a347);color:#21152b}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:11px 12px;margin:8px 0;border-radius:15px;background:#241a35;border:1px solid var(--border)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.entryBanner{padding:11px 14px;margin:10px 0;border-radius:14px;color:var(--gold2);font-weight:700;
+  background:linear-gradient(90deg,rgba(214,163,71,.25),rgba(140,85,201,.25));border:1px solid var(--gold)}
+.giftBar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.giftBar button{flex:1;min-width:115px}
+.chatbox{max-height:280px;overflow-y:auto;padding:10px;border-radius:14px;background:#0e0a17;border:1px solid var(--border)}
+.bubble{padding:9px 12px;margin:7px 0;border-radius:12px;background:#251b34}
+.bubble.gift{background:linear-gradient(135deg,#4b321b,#2d1c42);border:1px solid var(--gold)}
+.chatrow{display:flex;gap:8px;margin-top:10px}
+.chatrow input{margin:0;flex:1}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:rgba(14,10,23,.95);backdrop-filter:blur(12px);
+  border-top:1px solid var(--border);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.bottomin{display:flex;gap:8px;max-width:680px;margin:auto}
+.bottomin button{flex:1;background:transparent;color:var(--muted)}
+.bottomin button.active{background:#2d213d;color:var(--gold2)}
+@media(max-width:460px){.grid2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -71,14 +75,17 @@ input,select{
   <header class="top">
     <div class="brand">
       <div class="crown">♛</div>
-      <div><strong>WISAL LIVE</strong><div class="muted">غرف • دخوليات • هدايا • ID</div></div>
+      <div>
+        <strong>WISAL LIVE</strong>
+        <div class="muted">صوت • رسائل • هدايا • إدارة</div>
+      </div>
     </div>
-    <div class="pill">● متصل</div>
+    <span class="pill ok">● متصل</span>
   </header>
 
   <section class="hero">
     <h1>وصال لايف</h1>
-    <p class="muted">دخوليات ملكية، مايكات مباشرة، مستويات، وهدايا فورية.</p>
+    <p class="muted">غرف صوتية بـ LiveKit، دخوليات ملكية، معرّف ID خاص، وإهداء فوري.</p>
   </section>
 
   <section id="authView" class="card">
@@ -86,7 +93,7 @@ input,select{
     <input id="email" type="email" placeholder="البريد الإلكتروني">
     <input id="password" type="password" placeholder="كلمة المرور">
     <button id="loginBtn" style="width:100%;margin-top:6px">دخول</button>
-    <button id="signupBtn" class="alt" style="width:100%;margin-top:8px">إنشاء حساب</button>
+    <button id="signupBtn" class="alt" style="width:100%;margin-top:8px">إنشاء حساب جديد</button>
     <button id="resetBtn" class="soft" style="width:100%;margin-top:8px">نسيت كلمة المرور؟</button>
     <div id="authStatus" class="status"></div>
   </section>
@@ -94,13 +101,11 @@ input,select{
   <main id="appView" class="hidden">
     <section class="card">
       <div class="profile">
-        <div class="avatarWrap">
-          <img id="avatar" class="avatar" alt="الصورة الشخصية">
-        </div>
-        <div style="flex:1;min-width:140px">
-          <div><b id="userName">عضو وصال</b> <span id="userIdBadge" class="pill">ID: ----</span></div>
+        <img id="avatar" class="avatar" alt="الصورة الشخصية">
+        <div style="flex:1;min-width:150px">
+          <div><b id="userName">عضو وصال</b> <span id="userIdBadge" class="pill">ID: ------</span></div>
           <div class="muted"><span id="userLevel">المستوى 1</span> • <span id="userEntryLabel">دخولية عادية</span></div>
-          <div id="ownerBadge" class="pill hidden">♛ مالك التطبيق MAX</div>
+          <div id="ownerBadge" class="pill hidden" style="margin-top:4px">♛ مالك التطبيق MAX</div>
         </div>
         <div class="coin">🪙 <span id="coinBalance">0</span></div>
       </div>
@@ -114,13 +119,13 @@ input,select{
 
     <section id="homePage" class="page">
       <div class="card">
-        <h2>الغرف النشطة</h2>
-        <div class="room">
-          <div><b>سهرة الأصدقاء</b><div class="muted">غرفة صوتية عامة</div></div>
+        <h2>الغرف المميزة</h2>
+        <div class="row">
+          <div><b>سهرة الأصدقاء</b><div class="muted">دردشة صوتية عامة</div></div>
           <button onclick="enterRoom('friends')">دخول</button>
         </div>
-        <div class="room">
-          <div><b>نغمات وذكريات</b><div class="muted">جلسة صوتية وموسيقى</div></div>
+        <div class="row">
+          <div><b>نغمات وذكريات</b><div class="muted">جلسة صوتية وهدايا</div></div>
           <button onclick="enterRoom('music')">دخول</button>
         </div>
       </div>
@@ -128,13 +133,13 @@ input,select{
 
     <section id="roomsPage" class="page hidden">
       <div class="card">
-        <h2>كل الغرف</h2>
-        <div class="room">
-          <div><b>سهرة الأصدقاء</b><div class="muted">تعارف ومايكات</div></div>
+        <h2>كل الغرف الصوتية</h2>
+        <div class="row">
+          <div><b>سهرة الأصدقاء</b><div class="muted">تعارف ومايكات مباشرة</div></div>
           <button onclick="enterRoom('friends')">دخول</button>
         </div>
-        <div class="room">
-          <div><b>نغمات وذكريات</b><div class="muted">موسيقى وهدايا</div></div>
+        <div class="row">
+          <div><b>نغمات وذكريات</b><div class="muted">موسيقى وإهداء</div></div>
           <button onclick="enterRoom('music')">دخول</button>
         </div>
       </div>
@@ -142,7 +147,7 @@ input,select{
 
     <section id="profilePage" class="page hidden">
       <div class="card">
-        <h2>تعديل الهوية والدخولية</h2>
+        <h2>الملف الشخصي والدخولية</h2>
         <label>الاسم المعروض</label>
         <input id="editName" maxlength="30" placeholder="اكتب اسمك">
         <label>رابط الصورة الشخصية</label>
@@ -159,46 +164,53 @@ input,select{
       </div>
 
       <div id="ownerPanel" class="card hidden">
-        <h2>♛ لوحة المالك</h2>
+        <h2>♛ لوحة مالك التطبيق</h2>
         <button id="loadUsersBtn">عرض الأعضاء</button>
         <div id="ownerUsers"></div>
       </div>
     </section>
 
     <section id="roomPage" class="page hidden">
-      <h2 id="roomTitle">الغرفة</h2>
+      <div class="row" style="margin-top:0">
+        <div>
+          <h2 id="roomTitle" style="margin:0">الغرفة</h2>
+          <div id="voiceStatus" class="muted">لم تنضم بعد</div>
+        </div>
+        <span id="hostBadge" class="pill">المضيف: ---</span>
+      </div>
+
       <div id="entryBanner" class="entryBanner hidden"></div>
-      <div id="voiceStatus" class="muted">لم تنضم بعد</div>
 
       <div class="card">
-        <h3>🎙️ المايكات</h3>
+        <h3>🎙️ التحكم بالمايك وإدارة الغرفة</h3>
         <div id="micStatus" class="muted"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
           <button id="requestMicBtn">طلب المايك</button>
           <button id="toggleMicBtn" class="alt" disabled>تشغيل الميكروفون</button>
-          <button id="leaveRoomBtn" class="soft">مغادرة</button>
+          <button id="claimHostBtn" class="soft hidden">استلام المضيفية</button>
+          <button id="leaveRoomBtn" class="danger">مغادرة الغرفة</button>
         </div>
-        <div id="hostRequests"></div>
-        <div id="speakersList"></div>
+        <div id="hostRequests" style="margin-top:10px"></div>
+        <div id="speakersList" style="margin-top:10px"></div>
       </div>
 
       <div class="card">
         <h3>🎁 إرسال هدية</h3>
         <select id="giftRecipient"></select>
         <div class="giftBar">
-          <button class="giftBtn" onclick="sendGift('rose')">🌹 وردة (50)</button>
-          <button class="giftBtn" onclick="sendGift('crown')">👑 تاج (250)</button>
-          <button class="giftBtn" onclick="sendGift('car')">🏎️ سيارة (1000)</button>
+          <button onclick="sendGift('rose')">🌹 وردة (50)</button>
+          <button onclick="sendGift('crown')">👑 تاج (250)</button>
+          <button onclick="sendGift('car')">🏎️ سيارة (1000)</button>
         </div>
       </div>
 
       <div class="card">
-        <h3>أعضاء الغرفة</h3>
+        <h3>أعضاء الغرفة وإدارتهم</h3>
         <div id="roomMembers" class="grid2"></div>
       </div>
 
       <div class="card">
-        <h3>الدردشة</h3>
+        <h3>دردشة الغرفة</h3>
         <div id="chatMessages" class="chatbox"></div>
         <div class="chatrow">
           <input id="chatInput" maxlength="500" placeholder="اكتب رسالة...">
@@ -222,6 +234,7 @@ input,select{
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, addDoc, deleteDoc, onSnapshot, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { Room, RoomEvent, Track } from "https://cdn.jsdelivr.net/npm/livekit-client@2.7.2/dist/livekit-client.esm.mjs";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBUilG1GIy2-4iSk7J5DkDMCW1HLoB8Us8",
@@ -241,16 +254,16 @@ const API_URL = "https://wisal-live-server.onrender.com";
 const OWNER_UID = "1E8VRmMs64gGmcM48Nnw8gp5Byr1";
 const ENTRY_LABELS = { none: "دخولية عادية", gold: "دخولية ذهبية ملكية", vip: "دخولية بنفسجية VIP" };
 const ROOM_NAMES = { friends: "سهرة الأصدقاء", music: "نغمات وذكريات" };
-const DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#2b2038"/><text x="60" y="74" font-size="48" text-anchor="middle" fill="#ffe1a0">♛</text></svg>');
+const DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#2d213d"/><text x="60" y="75" font-size="48" text-anchor="middle" fill="#ffe1a0">♛</text></svg>');
 
 let currentUser = null;
 let profile = { numericId: "", name: "عضو وصال", avatar: "", entryStyle: "none", level: 1, coins: 0 };
 let currentRoom = null;
+let hostUid = null;
 let isRoomHost = false;
 let micApproved = false;
 let micManuallyMuted = true;
-let localStream = null;
-let peers = {};
+let lkRoom = null;
 let unsubs = [];
 let userStop = null;
 let heartbeat = null;
@@ -258,10 +271,10 @@ let roomMembersMap = new Map();
 
 const $ = id => document.getElementById(id);
 const status = (id, msg) => { if ($(id)) $(id).textContent = msg || ""; };
+const isOwner = () => currentUser?.uid === OWNER_UID;
+const canManageRoom = () => isRoomHost || isOwner();
 
-function generateNumericId() {
-  return String(Math.floor(100000 + Math.random() * 900000));
-}
+function genId() { return String(Math.floor(100000 + Math.random() * 900000)); }
 
 function applyFrame(el, style) {
   el.classList.remove("frame-gold", "frame-vip");
@@ -291,13 +304,12 @@ async function apiRequest(path, method = "GET", body = null) {
   return data;
 }
 
-function renderProfileUI() {
+function renderProfile() {
   $("userName").textContent = profile.name || "عضو وصال";
   $("userIdBadge").textContent = "ID: " + (profile.numericId || "------");
-  const isOwner = currentUser?.uid === OWNER_UID;
-  $("ownerBadge").classList.toggle("hidden", !isOwner);
-  $("ownerPanel").classList.toggle("hidden", !isOwner);
-  $("userLevel").textContent = isOwner ? "MAX" : "المستوى " + Number(profile.level || 1);
+  $("ownerBadge").classList.toggle("hidden", !isOwner());
+  $("ownerPanel").classList.toggle("hidden", !isOwner());
+  $("userLevel").textContent = isOwner() ? "MAX" : "المستوى " + Number(profile.level || 1);
   $("userEntryLabel").textContent = ENTRY_LABELS[profile.entryStyle] || ENTRY_LABELS.none;
   $("coinBalance").textContent = Number(profile.coins ?? 0);
   $("avatar").src = profile.avatar || DEFAULT_AVATAR;
@@ -307,27 +319,20 @@ function renderProfileUI() {
   $("editEntry").value = profile.entryStyle || "none";
 }
 
-async function bindUserProfile(user) {
+async function bindUser(user) {
   const ref = doc(db, "users", user.uid);
   const snap = await getDoc(ref);
   if (!snap.exists()) {
     await setDoc(ref, {
-      uid: user.uid,
-      numericId: generateNumericId(),
-      email: user.email || "",
-      name: "عضو وصال",
-      avatar: "",
-      entryStyle: "none",
-      level: 1,
-      coins: 500,
-      createdAt: serverTimestamp()
+      uid: user.uid, numericId: genId(), email: user.email || "",
+      name: "عضو وصال", avatar: "", entryStyle: "none", level: 1, coins: 500, createdAt: serverTimestamp()
     });
   }
   if (userStop) userStop();
   userStop = onSnapshot(ref, d => {
     if (!d.exists()) return;
     profile = { ...profile, ...d.data() };
-    renderProfileUI();
+    renderProfile();
   });
 }
 
@@ -337,12 +342,12 @@ onAuthStateChanged(auth, async user => {
     $("authView").classList.add("hidden");
     $("appView").classList.remove("hidden");
     $("bottomNav").classList.remove("hidden");
-    await bindUserProfile(user);
-    apiRequest("/api/owner/activate", "POST", {}).catch(() => {});
+    await bindUser(user);
+    if (user.uid === OWNER_UID) apiRequest("/api/owner/activate", "POST", {}).catch(() => {});
     showPage("homePage");
   } else {
     if (userStop) { userStop(); userStop = null; }
-    await stopVoice();
+    await leaveRoomCleanup(false);
     $("authView").classList.remove("hidden");
     $("appView").classList.add("hidden");
     $("bottomNav").classList.add("hidden");
@@ -370,7 +375,7 @@ $("saveProfileBtn").onclick = async () => {
   if (name.length < 2) return status("profileStatus", "الاسم حرفان على الأقل");
   try {
     await updateDoc(doc(db, "users", currentUser.uid), { name, avatar, entryStyle });
-    status("profileStatus", "تم الحفظ");
+    status("profileStatus", "تم حفظ التعديلات");
   } catch (e) { status("profileStatus", e.message); }
 };
 
@@ -381,9 +386,9 @@ $("loadUsersBtn").onclick = async () => {
     const { users = [] } = await apiRequest("/api/owner/users");
     box.innerHTML = "";
     users.forEach(u => {
-      const card = document.createElement("div");
-      card.className = "rowCard";
-      card.innerHTML = `<div><b>${u.name || "عضو"}</b> <span class="pill">ID: ${u.numericId || "----"}</span><div class="muted">المستوى ${u.level || 1}</div></div>`;
+      const row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = `<div><b>${u.name || "عضو"}</b> <span class="pill">ID: ${u.numericId || "----"}</span><div class="muted">المستوى ${u.level || 1} • 🪙 ${u.coins || 0}</div></div>`;
       if (u.uid !== OWNER_UID) {
         const up = document.createElement("button");
         up.textContent = "+ مستوى";
@@ -392,18 +397,59 @@ $("loadUsersBtn").onclick = async () => {
           await apiRequest(`/api/owner/users/${encodeURIComponent(u.uid)}/level`, "POST", { level: next });
           $("loadUsersBtn").click();
         };
-        card.appendChild(up);
+        row.appendChild(up);
       }
-      box.appendChild(card);
+      box.appendChild(row);
     });
   } catch (e) { status("profileStatus", e.message); }
 };
 
-function renderRecipientSelect() {
+async function syncLiveKitMic() {
+  const allowed = canManageRoom() || micApproved;
+  const shouldPublish = allowed && !micManuallyMuted;
+  $("toggleMicBtn").disabled = !allowed;
+  $("toggleMicBtn").textContent = micManuallyMuted ? "تشغيل الميكروفون" : "إيقاف الميكروفون";
+  $("requestMicBtn").classList.toggle("hidden", allowed);
+  $("claimHostBtn").classList.toggle("hidden", isRoomHost);
+  $("micStatus").textContent = canManageRoom()
+    ? "تملك صلاحية إدارة الغرفة والمايك."
+    : allowed ? "تمت الموافقة على المايك." : "يمكنك الاستماع وطلب المايك من المضيف.";
+
+  if (lkRoom?.localParticipant) {
+    try { await lkRoom.localParticipant.setMicrophoneEnabled(shouldPublish); }
+    catch (e) { status("chatStatus", "تعذر التحكم بالمايك: " + e.message); }
+  }
+}
+
+async function connectLiveKit(roomId) {
+  const data = await apiRequest("/api/livekit/token", "POST", { roomName: roomId });
+  const room = new Room({ adaptiveStream: true, dynacast: true });
+
+  room.on(TrackSubscribed, (track, publication, participant) => {
+    if (track.kind === Track.Kind.Audio) {
+      const el = track.attach();
+      el.id = "lk-audio-" + participant.identity;
+      document.body.appendChild(el);
+    }
+  });
+  room.on(TrackUnsubscribed, (track, publication, participant) => {
+    track.detach().forEach(el => el.remove());
+  });
+  room.on(RoomEvent.Disconnected, () => {
+    $("voiceStatus").textContent = "انقطع الاتصال الصوتي";
+  });
+
+  await room.connect(data.serverUrl, data.token);
+  await room.localParticipant.setMicrophoneEnabled(false);
+  lkRoom = room;
+  $("voiceStatus").textContent = "متصل صوتياً بـ LiveKit";
+}
+
+function renderRecipients() {
   const sel = $("giftRecipient");
   sel.innerHTML = "";
   roomMembersMap.forEach((m, uid) => {
-    if (uid === currentUser?.uid) return;
+    if (uid === currentUser.uid) return;
     const opt = document.createElement("option");
     opt.value = uid;
     opt.textContent = `${m.name || "عضو"} (ID: ${m.numericId || "----"})`;
@@ -419,7 +465,7 @@ function renderRecipientSelect() {
 
 window.sendGift = async function(giftId) {
   const recipientUid = $("giftRecipient").value;
-  if (!currentUser || !currentRoom || !recipientUid) return status("chatStatus", "اختر مستلماً أولاً");
+  if (!currentRoom || !recipientUid) return status("chatStatus", "اختر مستلماً أولاً");
   const requestId = `${currentUser.uid}_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
   status("chatStatus", "جارٍ إرسال الهدية...");
   try {
@@ -428,62 +474,40 @@ window.sendGift = async function(giftId) {
   } catch (e) { status("chatStatus", e.message); }
 };
 
-function peerFor(otherUid) {
-  if (peers[otherUid]) return peers[otherUid];
-  const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
-  peers[otherUid] = pc;
-  localStream?.getTracks().forEach(t => pc.addTrack(t, localStream));
-  pc.onicecandidate = async ev => {
-    if (!ev.candidate || !currentRoom) return;
-    await addDoc(collection(db, "voiceRooms", currentRoom, "signals"), {
-      from: currentUser.uid, to: otherUid, type: "candidate", candidate: ev.candidate.toJSON(), createdAt: serverTimestamp()
-    });
-  };
-  pc.ontrack = ev => {
-    let audio = $("audio-" + otherUid);
-    if (!audio) { audio = document.createElement("audio"); audio.id = "audio-" + otherUid; audio.autoplay = true; audio.playsInline = true; document.body.appendChild(audio); }
-    audio.srcObject = ev.streams[0];
-    audio.play().catch(() => {});
-  };
-  return pc;
-}
-
-function syncMic() {
-  const track = localStream?.getAudioTracks()?.[0];
-  if (track) track.enabled = !!micApproved && !micManuallyMuted;
-  $("toggleMicBtn").disabled = !micApproved;
-  $("toggleMicBtn").textContent = micManuallyMuted ? "تشغيل الميكروفون" : "إيقاف الميكروفون";
-  $("requestMicBtn").classList.toggle("hidden", isRoomHost || micApproved);
-  $("micStatus").textContent = isRoomHost ? "أنت مضيف الغرفة." : micApproved ? "تمت الموافقة على المايك." : "يمكنك الاستماع وطلب المايك.";
-}
-
 window.enterRoom = async function(roomId) {
   if (!currentUser) return;
-  await stopVoice();
+  await leaveRoomCleanup(true);
   currentRoom = roomId;
   $("roomTitle").textContent = ROOM_NAMES[roomId] || "الغرفة";
+  $("voiceStatus").textContent = "جارٍ الانضمام...";
   showPage("roomPage");
-
-  localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-  micManuallyMuted = true;
-  localStream.getAudioTracks().forEach(t => t.enabled = false);
 
   const ctrlRef = doc(db, "voiceRooms", roomId, "roomControl", "main");
   const ctrlSnap = await getDoc(ctrlRef);
-  if (!ctrlSnap.exists()) await setDoc(ctrlRef, { hostUid: currentUser.uid, hostName: profile.name, createdAt: serverTimestamp() });
-  const hostUid = (await getDoc(ctrlRef)).data()?.hostUid;
-  isRoomHost = hostUid === currentUser.uid;
-  micApproved = isRoomHost;
-  syncMic();
+  if (!ctrlSnap.exists()) {
+    await setDoc(ctrlRef, { hostUid: currentUser.uid, hostName: profile.name, createdAt: serverTimestamp() });
+  }
 
   await setDoc(doc(db, "voiceRooms", roomId, "members", currentUser.uid), {
-    uid: currentUser.uid, numericId: profile.numericId, name: profile.name, avatar: profile.avatar, entryStyle: profile.entryStyle, joinedAt: serverTimestamp()
+    uid: currentUser.uid, numericId: profile.numericId, name: profile.name, avatar: profile.avatar,
+    entryStyle: profile.entryStyle, joinedAt: serverTimestamp()
   });
 
   await addDoc(collection(db, "voiceRooms", roomId, "events"), {
     text: `✨ دخل ${profile.name} (ID: ${profile.numericId}) — ${ENTRY_LABELS[profile.entryStyle] || ""}`,
     createdAt: serverTimestamp()
   });
+
+  try { await connectLiveKit(roomId); }
+  catch (e) { $("voiceStatus").textContent = "وضع الاحتياط (تعذر LiveKit): " + e.message; }
+
+  unsubs.push(onSnapshot(ctrlRef, snap => {
+    const d = snap.data() || {};
+    hostUid = d.hostUid || null;
+    isRoomHost = hostUid === currentUser.uid;
+    $("hostBadge").textContent = "المضيف: " + (d.hostName || hostUid || "---");
+    syncLiveKitMic();
+  }));
 
   unsubs.push(onSnapshot(query(collection(db, "voiceRooms", roomId, "events"), orderBy("createdAt", "desc"), limit(1)), snap => {
     const ev = snap.docs[0]?.data();
@@ -496,15 +520,33 @@ window.enterRoom = async function(roomId) {
     roomMembersMap.clear();
     const box = $("roomMembers");
     box.innerHTML = "";
+    let stillInRoom = false;
     snap.forEach(d => {
       const m = d.data();
       roomMembersMap.set(d.id, m);
+      if (d.id === currentUser.uid) stillInRoom = true;
       const card = document.createElement("div");
-      card.className = "rowCard";
+      card.className = "row";
       card.innerHTML = `<div><b>${m.name || "عضو"}</b><div class="muted">ID: ${m.numericId || "----"}</div></div>`;
+      if (canManageRoom() && d.id !== currentUser.uid) {
+        const actions = document.createElement("div");
+        const makeHost = document.createElement("button");
+        makeHost.className = "soft"; makeHost.textContent = "مضيف";
+        makeHost.onclick = () => updateDoc(ctrlRef, { hostUid: d.id, hostName: m.name || "عضو" });
+        const kick = document.createElement("button");
+        kick.className = "danger"; kick.textContent = "طرد";
+        kick.onclick = () => deleteDoc(doc(db, "voiceRooms", roomId, "members", d.id));
+        actions.append(makeHost, kick);
+        card.appendChild(actions);
+      }
       box.appendChild(card);
     });
-    renderRecipientSelect();
+    if (!stillInRoom && currentRoom) {
+      alert("تم إخراجك من الغرفة.");
+      leaveRoomCleanup(true).then(() => showPage("roomsPage"));
+      return;
+    }
+    renderRecipients();
   }));
 
   unsubs.push(onSnapshot(collection(db, "voiceRooms", roomId, "speakers"), snap => {
@@ -515,40 +557,44 @@ window.enterRoom = async function(roomId) {
       const s = d.data();
       if (d.id === currentUser.uid) mine = true;
       const row = document.createElement("div");
-      row.className = "rowCard";
+      row.className = "row";
       row.innerHTML = `<span>${s.name || "عضو"} (ID: ${s.numericId || "----"})</span>`;
-      if (isRoomHost && d.id !== currentUser.uid) {
+      if (canManageRoom() && d.id !== currentUser.uid) {
         const down = document.createElement("button");
-        down.className = "deny"; down.textContent = "إنزال";
+        down.className = "danger"; down.textContent = "إنزال";
         down.onclick = () => deleteDoc(doc(db, "voiceRooms", roomId, "speakers", d.id));
         row.appendChild(down);
       }
       box.appendChild(row);
     });
-    if (!isRoomHost) { micApproved = mine; syncMic(); }
+    micApproved = mine;
+    syncLiveKitMic();
   }));
 
-  if (isRoomHost) {
-    unsubs.push(onSnapshot(collection(db, "voiceRooms", roomId, "micRequests"), snap => {
-      const box = $("hostRequests");
-      box.innerHTML = "<h4>طلبات المايك</h4>";
-      snap.forEach(d => {
-        const r = d.data();
-        if (r.status !== "pending") return;
-        const row = document.createElement("div");
-        row.className = "rowCard";
-        row.innerHTML = `<span>${r.name || "عضو"} (ID: ${r.numericId || "----"})</span>`;
-        const ok = document.createElement("button");
-        ok.textContent = "موافقة";
-        ok.onclick = async () => {
-          await setDoc(doc(db, "voiceRooms", roomId, "speakers", d.id), { uid: d.id, name: r.name, numericId: r.numericId, approvedAt: serverTimestamp() });
-          await updateDoc(d.ref, { status: "approved" });
-        };
-        row.appendChild(ok);
-        box.appendChild(row);
-      });
-    }));
-  }
+  unsubs.push(onSnapshot(collection(db, "voiceRooms", roomId, "micRequests"), snap => {
+    const box = $("hostRequests");
+    box.innerHTML = canManageRoom() ? "<h4>طلبات المايك</h4>" : "";
+    snap.forEach(d => {
+      const r = d.data();
+      if (d.id === currentUser.uid && r.status === "approved") micApproved = true;
+      if (!canManageRoom() || r.status !== "pending") return;
+      const row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = `<span>${r.name || "عضو"} (ID: ${r.numericId || "----"})</span>`;
+      const ok = document.createElement("button");
+      ok.textContent = "موافقة";
+      ok.onclick = async () => {
+        await setDoc(doc(db, "voiceRooms", roomId, "speakers", d.id), { uid: d.id, name: r.name, numericId: r.numericId, approvedAt: serverTimestamp() });
+        await updateDoc(d.ref, { status: "approved" });
+      };
+      const no = document.createElement("button");
+      no.className = "danger"; no.textContent = "رفض";
+      no.onclick = () => updateDoc(d.ref, { status: "denied" });
+      row.append(ok, no);
+      box.appendChild(row);
+    });
+    syncLiveKitMic();
+  }));
 
   unsubs.push(onSnapshot(query(collection(db, "rooms", roomId, "messages"), orderBy("createdAt", "asc")), snap => {
     const box = $("chatMessages");
@@ -563,17 +609,28 @@ window.enterRoom = async function(roomId) {
     box.scrollTop = box.scrollHeight;
   }));
 
-  heartbeat = setInterval(() => setDoc(doc(db, "voiceRooms", roomId, "members", currentUser.uid), { lastSeen: serverTimestamp() }, { merge: true }).catch(() => {}), 20000);
-  $("voiceStatus").textContent = "أنت داخل الغرفة.";
+  heartbeat = setInterval(() => {
+    setDoc(doc(db, "voiceRooms", roomId, "members", currentUser.uid), { lastSeen: serverTimestamp() }, { merge: true }).catch(() => {});
+  }, 20000);
+};
+
+$("claimHostBtn").onclick = async () => {
+  if (!currentRoom || !isOwner()) return;
+  await updateDoc(doc(db, "voiceRooms", currentRoom, "roomControl", "main"), { hostUid: currentUser.uid, hostName: profile.name });
 };
 
 $("requestMicBtn").onclick = async () => {
+  if (!currentRoom) return;
   await setDoc(doc(db, "voiceRooms", currentRoom, "micRequests", currentUser.uid), {
     uid: currentUser.uid, numericId: profile.numericId, name: profile.name, status: "pending", createdAt: serverTimestamp()
   });
-  $("requestMicBtn").disabled = true;
+  status("chatStatus", "تم إرسال طلب المايك");
 };
-$("toggleMicBtn").onclick = () => { micManuallyMuted = !micManuallyMuted; syncMic(); };
+
+$("toggleMicBtn").onclick = async () => {
+  micManuallyMuted = !micManuallyMuted;
+  await syncLiveKitMic();
+};
 
 async function sendMsg() {
   const txt = $("chatInput").value.trim();
@@ -586,20 +643,27 @@ async function sendMsg() {
 $("sendChatBtn").onclick = sendMsg;
 $("chatInput").addEventListener("keydown", e => { if (e.key === "Enter") sendMsg(); });
 
-async function stopVoice() {
+async function leaveRoomCleanup(removeMemberDoc) {
   if (heartbeat) { clearInterval(heartbeat); heartbeat = null; }
-  unsubs.splice(0).forEach(fn => fn());
-  Object.values(peers).forEach(pc => { try { pc.close(); } catch {} });
-  peers = {};
-  localStream?.getTracks().forEach(t => t.stop());
-  localStream = null;
-  if (currentUser && currentRoom) {
+  unsubs.splice(0).forEach(fn => { try { fn(); } catch {} });
+  if (lkRoom) { try { await lkRoom.disconnect(); } catch {} lkRoom = null; }
+  document.querySelectorAll('audio[id^="lk-audio-"]').forEach(el => el.remove());
+  if (removeMemberDoc && currentUser && currentRoom) {
     await deleteDoc(doc(db, "voiceRooms", currentRoom, "members", currentUser.uid)).catch(() => {});
+    await deleteDoc(doc(db, "voiceRooms", currentRoom, "speakers", currentUser.uid)).catch(() => {});
   }
   currentRoom = null;
+  hostUid = null;
+  isRoomHost = false;
+  micApproved = false;
+  micManuallyMuted = true;
   roomMembersMap.clear();
 }
-$("leaveRoomBtn").onclick = async () => { await stopVoice(); showPage("roomsPage"); };
+
+$("leaveRoomBtn").onclick = async () => {
+  await leaveRoomCleanup(true);
+  showPage("roomsPage");
+};
 </script>
 </body>
 </html>

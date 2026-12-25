@@ -1,57 +1,80 @@
+
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090910">
-<title>WISAL LIVE | وصال لايف</title>
+<title>WISAL LIVE | وِصال لايف</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090910;color:#fff;font-family:Arial,sans-serif}
-header{padding:22px;text-align:center;background:#151323;border-bottom:1px solid #b99548}
-.logo{font-size:35px;font-weight:bold;color:#e8c46b}
+body{margin:0;background:#090910;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:24px;background:#171426;border-bottom:1px solid #c49a46}
+.logo{font-size:30px;color:#edca76;font-weight:bold}
 header p{color:#c5b9a0}
-.balance{margin:18px;padding:18px;background:#1b1930;border:1px solid #9c7b3b;border-radius:15px;text-align:center}
-.balance strong{display:block;color:#f3ce72;font-size:25px;margin-top:8px}
-h2{padding:0 18px;color:#edca76}
-.rooms{padding:10px 15px}
-.room{background:#1b1930;border-radius:14px;padding:18px;margin-bottom:12px;border:1px solid #39304d}
-.room h3{margin:0 0 9px}
+main{max-width:500px;margin:auto;padding:18px 14px 90px}
+.card{background:#1b1930;border:1px solid #493d59;border-radius:16px;padding:20px;margin-bottom:18px}
+h2{color:#edca76;margin-top:0}
+input{width:100%;padding:14px;margin:7px 0;border-radius:10px;border:1px solid #51445d;background:#11101c;color:white;font-size:16px}
+button{border:0;border-radius:25px;padding:13px 18px;background:linear-gradient(120deg,#c69a43,#f4d98d);color:#171321;font-weight:bold;font-size:15px;cursor:pointer;margin:5px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{flex:1}
+#message{color:#f4d98d;line-height:1.7}
+#account{display:none}
+.room{background:#242039;border-radius:12px;padding:16px;margin:12px 0}
 .room p{color:#bbb}
-button{background:linear-gradient(120deg,#d5ad55,#f4d98d);border:0;padding:12px 22px;border-radius:25px;font-weight:bold;color:#171321}
 nav{position:fixed;bottom:0;left:0;right:0;background:#171426;display:flex;justify-content:space-around;padding:15px 3px;border-top:1px solid #8e713d}
-nav span{font-size:13px;color:#e5cf9b}
-main{padding-bottom:85px}
-.notice{text-align:center;color:#aaa;font-size:12px;padding:15px}
+nav span{font-size:12px;color:#e5cf9b}
+.small{color:#aaa;font-size:12px;line-height:1.7}
 </style>
 </head>
 <body>
+
 <header>
 <div class="logo">♛ وِصال لايف</div>
 <p>عالمك يجمعنا.. وصوتك يوصلنا</p>
 </header>
+
 <main>
-<div class="balance">رصيدك التجريبي<strong>🪙 500</strong></div>
-<h2>🎙️ الغرف الصوتية</h2>
-<div class="rooms">
+<section class="card" id="auth">
+<h2>👑 أهلاً بك في وِصال لايف</h2>
+<p>أنشئ حسابك أو سجّل دخولك</p>
+<input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
+<input id="password" type="password" placeholder="كلمة المرور" autocomplete="current-password">
+<div class="actions">
+<button onclick="signup()">إنشاء حساب</button>
+<button onclick="login()">تسجيل الدخول</button>
+</div>
+<p id="message"></p>
+<p class="small">استخدم بريداً إلكترونياً صحيحاً وكلمة مرور لا تقل عن 6 أحرف.</p>
+</section>
+
+<section class="card" id="account">
+<h2>مرحباً بك ❤️</h2>
+<p id="userEmail"></p>
+<button onclick="logout()">تسجيل الخروج</button>
+</section>
+
+<section class="card">
+<h2>🪙 رصيدك</h2>
+<strong style="font-size:25px;color:#f3ce72">500</strong>
+<p class="small">رصيد تجريبي، ليس رصيداً قابلاً للسحب.</p>
+</section>
+
+<h2>🎙️ الغرف</h2>
 <div class="room">
 <h3>🌙 سهرة الأصدقاء</h3>
-<p>18 عضواً • أجواء ومرح</p>
-<button onclick="alert('هذه واجهة تجريبية، البث غير مفعّل بعد')">دخول الغرفة</button>
+<p>غرفة للتعارف والدردشة</p>
+<button onclick="alert('البث المباشر سيُفعّل في مرحلة لاحقة')">دخول الغرفة</button>
 </div>
 <div class="room">
 <h3>🎵 نغمات وذكريات</h3>
-<p>32 عضواً • دردشة وتعارف</p>
-<button onclick="alert('هذه واجهة تجريبية، البث غير مفعّل بعد')">دخول الغرفة</button>
+<p>اجتمع مع الأصدقاء</p>
+<button onclick="alert('البث المباشر سيُفعّل في مرحلة لاحقة')">دخول الغرفة</button>
 </div>
-<div class="room">
-<h3>👑 مجلس وِصال</h3>
-<p>مكانك بين الأصدقاء</p>
-<button onclick="alert('هذه واجهة تجريبية، البث غير مفعّل بعد')">دخول الغرفة</button>
-</div>
-</div>
-<div class="notice">نسخة تجريبية من واجهة WISAL LIVE</div>
 </main>
+
 <nav>
 <span>🏠 الرئيسية</span>
 <span>🎙️ الغرف</span>
@@ -59,5 +82,74 @@ main{padding-bottom:85px}
 <span>🎁 الهدايا</span>
 <span>👤 حسابي</span>
 </nav>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+apiKey: "AIzaSyBUilG1GIy2-4iSk7J5DkDMCW1HLoB8Us8",
+authDomain: "wisal-live-9b8aa.firebaseapp.com",
+projectId: "wisal-live-9b8aa",
+storageBucket: "wisal-live-9b8aa.firebasestorage.app",
+messagingSenderId: "395824711549",
+appId: "1:395824711549:web:939782bb86ebe560f5ee14"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+
+function showMessage(text){
+document.getElementById("message").textContent=text;
+}
+
+function signup(){
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+if(!email || password.length<6){
+showMessage("أدخل البريد الإلكتروني وكلمة مرور من 6 أحرف على الأقل.");
+return;
+}
+showMessage("جارٍ إنشاء الحساب...");
+auth.createUserWithEmailAndPassword(email,password)
+.then(()=>showMessage("تم إنشاء حسابك بنجاح ❤️"))
+.catch(e=>showMessage(errorText(e)));
+}
+
+function login(){
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+if(!email || !password){
+showMessage("أدخل البريد الإلكتروني وكلمة المرور.");
+return;
+}
+showMessage("جارٍ تسجيل الدخول...");
+auth.signInWithEmailAndPassword(email,password)
+.then(()=>showMessage("تم تسجيل الدخول بنجاح ❤️"))
+.catch(e=>showMessage(errorText(e)));
+}
+
+function logout(){
+auth.signOut();
+}
+
+function errorText(e){
+const errors={
+"auth/email-already-in-use":"هذا البريد مسجل مسبقاً.",
+"auth/invalid-email":"البريد الإلكتروني غير صحيح.",
+"auth/weak-password":"كلمة المرور ضعيفة.",
+"auth/invalid-credential":"البريد أو كلمة المرور غير صحيحة.",
+"auth/network-request-failed":"تحقق من اتصال الإنترنت."
+};
+return errors[e.code] || "حدث خطأ: "+e.message;
+}
+
+auth.onAuthStateChanged(user=>{
+document.getElementById("auth").style.display=user?"none":"block";
+document.getElementById("account").style.display=user?"block":"none";
+if(user) document.getElementById("userEmail").textContent="حسابك: "+user.email;
+});
+</script>
+
 </body>
 </html>

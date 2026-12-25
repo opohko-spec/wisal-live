@@ -5,505 +5,89 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0b13">
 <title>WISAL LIVE | وصال لايف</title>
-  
 <style>
 :root{
-  --bg:#090711;
-  --panel:#171322;
-  --panel2:#21192e;
-  --gold:#e9bd65;
-  --gold2:#ffe1a0;
-  --purple:#8c55c9;
-  --text:#fff8ee;
-  --muted:#aaa0b5;
-  --border:rgba(233,189,101,.2);
+  --bg:#090711; --panel:#171322; --gold:#e9bd65; --gold2:#ffe1a0;
+  --text:#fff8ee; --muted:#aaa0b5; --border:rgba(233,189,101,.22);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
 body{
-  margin:0;
-  background:
-    radial-gradient(ellipse at top,#352044 0%,transparent 48%),
-    #090711;
-  color:var(--text);
-  font-family:Tahoma,Arial,sans-serif;
-  line-height:1.7;
+  margin:0; color:var(--text); font-family:Tahoma,Arial,sans-serif; line-height:1.65;
+  background:radial-gradient(ellipse at top,#352044 0%,transparent 48%),var(--bg);
 }
-button,input,textarea{font:inherit}
+button,input,select{font:inherit}
 button{
-  cursor:pointer;
-  border:1px solid transparent;
-  border-radius:14px;
-  padding:12px 18px;
-  font-weight:bold;
-  color:#21162a;
-  background:linear-gradient(135deg,#ffe4a8,#d9a94f);
-  transition:.2s;
+  cursor:pointer; border:0; border-radius:13px; padding:11px 16px; font-weight:700;
+  color:#21162a; background:linear-gradient(135deg,#ffe4a8,#d9a94f);
 }
-button:active{transform:scale(.97)}
-button:disabled{opacity:.5;cursor:not-allowed}
-input,textarea{
-  display:block;
-  width:100%;
-  padding:14px;
-  margin:8px 0;
-  color:white;
-  background:#100d19;
-  border:1px solid var(--border);
-  border-radius:13px;
-  outline:none;
+button.alt{background:#30233d; color:var(--text); border:1px solid var(--border)}
+button.soft{background:transparent; color:var(--gold2); border:1px solid var(--border)}
+button.deny{background:#8b2947; color:#fff}
+button:disabled{opacity:.5; cursor:not-allowed}
+input,select{
+  width:100%; padding:12px; margin:6px 0; color:#fff; background:#100d19;
+  border:1px solid var(--border); border-radius:12px; outline:none;
 }
-input:focus,textarea:focus{
-  border-color:var(--gold);
-  box-shadow:0 0 0 3px #e9bd6518;
-}
-label{color:var(--gold2);font-size:14px}
 .hidden{display:none!important}
-
-/* الحاوية الرئيسية */
-.shell{
-  width:100%;
-  max-width:650px;
-  min-height:100vh;
-  margin:auto;
-  padding:0 14px 100px;
+.shell{max-width:660px; margin:auto; padding:0 14px 96px}
+.top,.card,.hero,#roomPage{border:1px solid var(--border); background:linear-gradient(145deg,#1d172a,#14101d)}
+.top{display:flex; justify-content:space-between; align-items:center; padding:16px; margin-top:12px; border-radius:20px}
+.brand{display:flex; align-items:center; gap:10px}
+.crown{display:grid; place-items:center; width:44px; height:44px; border-radius:14px; background:#31223e; color:var(--gold2); font-size:24px}
+.hero{text-align:center; padding:24px 16px; margin:14px 0; border-radius:22px}
+.card,#roomPage{padding:16px; margin:12px 0; border-radius:20px}
+.muted{color:var(--muted); font-size:13px}
+.status{color:var(--gold2); font-size:13px; margin-top:8px; min-height:18px}
+.profile{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.avatarWrap{position:relative; width:68px; height:68px; flex-shrink:0}
+.avatar{width:68px; height:68px; border-radius:50%; object-fit:cover; border:2px solid var(--gold); background:#2c2038}
+.frame-gold{box-shadow:0 0 0 3px #ffe1a0,0 0 16px rgba(233,189,101,.75)}
+.frame-vip{box-shadow:0 0 0 3px #b67cff,0 0 16px rgba(182,124,255,.75)}
+.pill{display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; background:#2c2038; color:var(--gold2); border:1px solid var(--border)}
+.coin{background:#30233d; color:var(--gold2); border:1px solid var(--border); padding:8px 12px; border-radius:12px; font-weight:700}
+.tabs{display:flex; gap:8px; margin:14px 0}
+.tab{flex:1; background:#30233d; color:var(--text); border:1px solid var(--border)}
+.tab.active{background:linear-gradient(135deg,#ffe4a8,#d9a94f); color:#21162a}
+.room,.rowCard{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px; margin:10px 0; border-radius:16px; background:#251c33; border:1px solid var(--border)}
+.entryBanner{
+  padding:11px 14px; margin:10px 0; border-radius:15px; font-weight:700; color:var(--gold2);
+  background:linear-gradient(90deg,#4a2e16,#291a3b); border:1px solid var(--gold);
 }
-
-/* الشريط العلوي */
-.top{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  padding:20px 5px;
-  border-bottom:1px solid var(--border);
-}
-.brand{
-  display:flex;
-  align-items:center;
-  gap:12px;
-}
-.brand strong{
-  display:block;
-  color:var(--gold2);
-  font-size:21px;
-  letter-spacing:1px;
-}
-.brand small{
-  display:block;
-  color:var(--muted);
-  font-size:11px;
-}
-.crown{
-  display:grid;
-  place-items:center;
-  width:48px;
-  height:48px;
-  border-radius:16px;
-  color:var(--gold2);
-  background:linear-gradient(145deg,#493052,#21172c);
-  border:1px solid var(--gold);
-  font-size:29px;
-}
-.online{
-  color:#77e6ad;
-  font-size:12px;
-  white-space:nowrap;
-}
-
-/* الواجهة الترحيبية */
-.hero{
-  text-align:center;
-  padding:32px 15px;
-  margin:16px 0;
-  border:1px solid var(--border);
-  border-radius:24px;
-  background:linear-gradient(145deg,#251832,#130f1d);
-  box-shadow:0 15px 40px #0005;
-}
-.eyebrow{
-  color:var(--gold);
-  font-size:13px;
-}
-.hero h1{
-  color:var(--gold2);
-  font-size:25px;
-  line-height:1.5;
-  margin:12px 0;
-}
-.hero p{
-  color:var(--muted);
-  font-size:14px;
-  margin:0;
-}
-
-/* البطاقات */
-.card{
-  padding:18px;
-  margin:14px 0;
-  border-radius:21px;
-  border:1px solid var(--border);
-  background:linear-gradient(145deg,#1c1728,#15111e);
-  box-shadow:0 12px 30px #0004;
-}
-h2,h3{color:var(--gold2);margin-top:0}
-h2{font-size:21px}
-h3{font-size:17px}
-p{overflow-wrap:anywhere}
-.muted,.card small{color:var(--muted)}
-
-/* تسجيل الدخول */
-#authView{
-  padding:23px 19px;
-  margin-top:20px;
-}
-#authView h2{text-align:center}
-.field{margin:13px 0}
-#authView .btn{
-  display:block;
-  width:100%;
-  margin:10px 0;
-}
-.btn.alt,.tab,.nav{
-  color:var(--text);
-  background:#30233d;
-  border:1px solid var(--border);
-}
-.btn.soft{
-  color:var(--gold2);
-  background:transparent;
-  border:1px solid var(--border);
-}
-.status{
-  color:var(--gold2);
-  font-size:13px;
-  margin-top:10px;
-  overflow-wrap:anywhere;
-}
-
-/* بطاقة الملف الشخصي */
-.profile{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  flex-wrap:wrap;
-}
-.avatarWrap{
-  position:relative;
-  flex-shrink:0;
-}
-.avatar{
-  display:block;
-  width:65px;
-  height:65px;
-  border-radius:50%;
-  object-fit:cover;
-  background:#30233d;
-  border:2px solid var(--gold);
-}
-.avatarFrame{
-  position:absolute;
-  inset:-5px;
-  width:75px;
-  height:75px;
-  object-fit:contain;
-}
-.profileDetails{
-  flex:1;
-  min-width:100px;
-}
-.profileDetails b{
-  color:var(--gold2);
-  font-size:17px;
-}
-.levelBadge{
-  color:#d5b5ff;
-  font-size:13px;
-}
-.ownerBadge{
-  color:var(--gold2);
-  font-size:12px;
-  font-weight:bold;
-}
-.ownerCrown{font-size:18px}
-.coin{
-  color:var(--gold2);
-  background:#30233d;
-  border:1px solid var(--border);
-  border-radius:13px;
-  padding:8px 12px;
-  font-weight:bold;
-  white-space:nowrap;
-}
-
-/* أزرار التنقل العلوية */
-.tabs{
-  display:flex;
-  gap:8px;
-  margin:17px 0;
-}
-.tab{
-  flex:1;
-  padding:12px 5px;
-}
-.tab.active{
-  color:#21162a;
-  background:linear-gradient(135deg,#ffe4a8,#d9a94f);
-}
-
-/* الصفحات */
-.page{animation:appear .25s ease}
-@keyframes appear{
-  from{opacity:0;transform:translateY(7px)}
-  to{opacity:1;transform:translateY(0)}
-}
-
-/* الغرف */
-.room{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  padding:13px;
-  margin:12px 0;
-  background:linear-gradient(120deg,#292039,#191423);
-  border:1px solid var(--border);
-  border-radius:17px;
-}
-.roomIcon{
-  display:grid;
-  place-items:center;
-  flex-shrink:0;
-  width:47px;
-  height:47px;
-  border-radius:14px;
-  background:#3a294c;
-  font-size:24px;
-}
-.roomInfo{
-  flex:1;
-  min-width:0;
-}
-.roomInfo b{
-  display:block;
-  color:var(--gold2);
-  font-size:14px;
-}
-.roomInfo small{
-  display:block;
-  font-size:11px;
-}
-.join{
-  padding:10px 15px;
-  white-space:nowrap;
-}
-
-/* الغرفة الصوتية */
-#roomPage{
-  padding:14px;
-  margin-top:15px;
-  border:1px solid var(--border);
-  border-radius:22px;
-  background:linear-gradient(160deg,#241831,#100d19);
-}
-.voiceState{
-  padding:12px;
-  margin:12px 0;
-  border-radius:13px;
-  color:#8ee4b5;
-  background:#153426;
-  font-size:13px;
-}
-.micPanel{
-  padding:14px;
-  margin:14px 0;
-  border-radius:17px;
-  background:#21192e;
-  border:1px solid var(--border);
-}
-.micPanel button{
-  margin:5px 2px;
-}
-#roomMembers{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:8px;
-}
-.member{
-  padding:10px;
-  border-radius:12px;
-  background:#2b2038;
-  border:1px solid var(--border);
-  font-size:13px;
-  overflow-wrap:anywhere;
-}
-.micRequest{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:8px;
-  padding:10px;
-  margin:8px 0;
-  border-radius:12px;
-  background:#30233d;
-}
-.micRequest button{
-  padding:8px 11px;
-  margin:3px;
-}
-.deny{
-  color:white;
-  background:#8b2947;
-}
-#speakersList,#hostRequests{margin-top:13px}
-
-/* الدردشة */
-.chatbox{
-  max-height:300px;
-  overflow-y:auto;
-  padding:12px;
-  border-radius:15px;
-  background:#100d19;
-  border:1px solid var(--border);
-}
-.bubble{
-  padding:10px 12px;
-  margin:8px 0;
-  border-radius:13px;
-  background:#292039;
-  overflow-wrap:anywhere;
-}
-.bubble strong{
-  color:var(--gold2);
-  font-size:12px;
-}
-.bubble p{margin:4px 0 0}
-.bubble.mine{
-  background:#342448;
-  border-right:3px solid var(--gold);
-}
-.chatrow{
-  display:flex;
-  gap:8px;
-  align-items:center;
-  margin-top:10px;
-}
-.chatrow input{flex:1;min-width:0;margin:0}
-.chatrow button{white-space:nowrap}
-
-/* لوحة المالك */
-.ownerUserCard{
-  padding:13px;
-  margin:10px 0;
-  border-radius:14px;
-  background:#251b32;
-  border:1px solid var(--border);
-}
-.userEmail{color:var(--gold2);font-weight:bold}
-.userUid,.ownerLevel{
-  color:var(--muted);
-  font-size:11px;
-  overflow-wrap:anywhere;
-}
-.ownerControls{
-  display:flex;
-  gap:8px;
-  margin-top:10px;
-}
-.ownerControls button{flex:1;padding:9px 5px}
-.levelDown{background:#71334b;color:white}
-.levelUp{background:#d9ad5b;color:#21162a}
-
-/* القائمة السفلية */
-.foot{
-  padding:22px 5px;
-  text-align:center;
-  color:var(--muted);
-  font-size:11px;
-}
-.bottom{
-  position:fixed;
-  z-index:100;
-  bottom:0;
-  left:0;
-  right:0;
-  padding:9px 12px calc(9px + env(safe-area-inset-bottom));
-  background:#100d19f5;
-  border-top:1px solid var(--border);
-  backdrop-filter:blur(15px);
-}
-.bottomin{
-  display:flex;
-  justify-content:space-around;
-  gap:8px;
-  max-width:650px;
-  margin:auto;
-}
-.nav{
-  flex:1;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:3px;
-  padding:8px 4px;
-  border:0;
-  background:transparent;
-  color:var(--muted);
-  font-size:12px;
-}
-.nav span{font-size:20px}
-.nav.active{
-  color:var(--gold2);
-  background:#30233d;
-  border-radius:13px;
-}
-
-/* الهواتف الصغيرة */
-@media(max-width:390px){
-  .shell{padding-left:10px;padding-right:10px}
-  .hero{padding:25px 10px}
-  .hero h1{font-size:21px}
-  .card{padding:14px}
-  .room{gap:8px;padding:10px}
-  .join{padding:9px 10px}
-  .profile{gap:8px}
-  .coin{padding:7px}
-}
+.grid2{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+.giftBar{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+.giftBtn{flex:1; min-width:110px}
+.chatbox{max-height:260px; overflow-y:auto; padding:10px; border-radius:14px; background:#100d19; border:1px solid var(--border)}
+.bubble{padding:9px 12px; margin:7px 0; border-radius:12px; background:#281f37}
+.bubble.gift{background:linear-gradient(135deg,#47311d,#2b1c3b); border:1px solid var(--gold)}
+.chatrow{display:flex; gap:8px; margin-top:10px}
+.bottom{position:fixed; bottom:0; left:0; right:0; background:#100d19f5; border-top:1px solid var(--border); padding:8px 12px}
+.bottomin{display:flex; gap:8px; max-width:660px; margin:auto}
+.bottomin button{flex:1; background:transparent; color:var(--muted)}
+.bottomin button.active{background:#30233d; color:var(--gold2)}
 </style>
-
 </head>
 <body>
-  <div class="shell">
+<div class="shell">
   <header class="top">
     <div class="brand">
       <div class="crown">♛</div>
-      <div>
-        <strong>WISAL LIVE</strong>
-        <small>مجتمعك.. صوتك.. عالمك</small>
-      </div>
+      <div><strong>WISAL LIVE</strong><div class="muted">غرف • دخوليات • هدايا • ID</div></div>
     </div>
-    <div class="online">● وصال لايف</div>
+    <div class="pill">● متصل</div>
   </header>
 
   <section class="hero">
-    <div class="eyebrow">أهلاً بك في عالم وصال</div>
-    <h1>اجتمعوا.. وتواصلوا بصوتكم</h1>
-    <p>غرف صوتية، دردشات، أصدقاء وفعاليات في مكان واحد.</p>
+    <h1>وصال لايف</h1>
+    <p class="muted">دخوليات ملكية، مايكات مباشرة، مستويات، وهدايا فورية.</p>
   </section>
 
   <section id="authView" class="card">
     <h2>تسجيل الدخول</h2>
-    <div class="field">
-      <label>البريد الإلكتروني</label>
-      <input id="email" type="email" placeholder="أدخل بريدك الإلكتروني">
-    </div>
-    <div class="field">
-      <label>كلمة المرور</label>
-      <input id="password" type="password" placeholder="أدخل كلمة المرور">
-    </div>
-    <button class="btn" id="loginBtn">دخول إلى وصال</button>
-    <button class="btn alt" id="signupBtn">إنشاء حساب جديد</button>
-    <button class="btn soft" id="resetBtn">نسيت كلمة المرور؟</button>
+    <input id="email" type="email" placeholder="البريد الإلكتروني">
+    <input id="password" type="password" placeholder="كلمة المرور">
+    <button id="loginBtn" style="width:100%;margin-top:6px">دخول</button>
+    <button id="signupBtn" class="alt" style="width:100%;margin-top:8px">إنشاء حساب</button>
+    <button id="resetBtn" class="soft" style="width:100%;margin-top:8px">نسيت كلمة المرور؟</button>
     <div id="authStatus" class="status"></div>
   </section>
 
@@ -512,18 +96,13 @@ p{overflow-wrap:anywhere}
       <div class="profile">
         <div class="avatarWrap">
           <img id="avatar" class="avatar" alt="الصورة الشخصية">
-          <img id="avatarFrame" class="avatarFrame hidden" alt="">
         </div>
-        <div class="profileDetails">
-          <b id="userName">عضو وصال</b>
-          <div id="userLevel" class="levelBadge">المستوى 1</div>
-          <div id="ownerBadge" class="ownerBadge hidden">
-            <span class="ownerCrown">♛</span>
-            مالك التطبيق MAX
-          </div>
-          <div class="muted" id="userEmail"></div>
+        <div style="flex:1;min-width:140px">
+          <div><b id="userName">عضو وصال</b> <span id="userIdBadge" class="pill">ID: ----</span></div>
+          <div class="muted"><span id="userLevel">المستوى 1</span> • <span id="userEntryLabel">دخولية عادية</span></div>
+          <div id="ownerBadge" class="pill hidden">♛ مالك التطبيق MAX</div>
         </div>
-        <div class="coin">🪙 <span id="coinBalance">500</span></div>
+        <div class="coin">🪙 <span id="coinBalance">0</span></div>
       </div>
     </section>
 
@@ -535,145 +114,114 @@ p{overflow-wrap:anywhere}
 
     <section id="homePage" class="page">
       <div class="card">
-        <h2>مرحباً بك في وصال لايف</h2>
-        <p class="muted">اكتشف الغرف الصوتية وتواصل مع الأصدقاء.</p>
-        <button class="btn" onclick="showPage('roomsPage')">🎙️ اكتشف الغرف</button>
-      </div>
-
-      <div class="card">
-        <h3>الغرف المميزة</h3>
+        <h2>الغرف النشطة</h2>
         <div class="room">
-          <div class="roomIcon">🎶</div>
-          <div class="roomInfo">
-            <b>سهرة الأصدقاء</b>
-            <small>غرفة صوتية عامة</small>
-          </div>
-          <button class="join" onclick="enterRoom('friends')">دخول</button>
+          <div><b>سهرة الأصدقاء</b><div class="muted">غرفة صوتية عامة</div></div>
+          <button onclick="enterRoom('friends')">دخول</button>
         </div>
         <div class="room">
-          <div class="roomIcon">🎧</div>
-          <div class="roomInfo">
-            <b>نغمات وذكريات</b>
-            <small>غرفة صوتية عامة</small>
-          </div>
-          <button class="join" onclick="enterRoom('music')">دخول</button>
+          <div><b>نغمات وذكريات</b><div class="muted">جلسة صوتية وموسيقى</div></div>
+          <button onclick="enterRoom('music')">دخول</button>
         </div>
       </div>
     </section>
 
     <section id="roomsPage" class="page hidden">
       <div class="card">
-        <h2>الغرف الصوتية</h2>
+        <h2>كل الغرف</h2>
         <div class="room">
-          <div class="roomIcon">🎉</div>
-          <div class="roomInfo">
-            <b>سهرة الأصدقاء</b>
-            <small>تعارف ودردشة صوتية</small>
-          </div>
-          <button class="join" onclick="enterRoom('friends')">دخول</button>
+          <div><b>سهرة الأصدقاء</b><div class="muted">تعارف ومايكات</div></div>
+          <button onclick="enterRoom('friends')">دخول</button>
         </div>
         <div class="room">
-          <div class="roomIcon">🎼</div>
-          <div class="roomInfo">
-            <b>نغمات وذكريات</b>
-            <small>جلسة صوتية وموسيقى</small>
-          </div>
-          <button class="join" onclick="enterRoom('music')">دخول</button>
+          <div><b>نغمات وذكريات</b><div class="muted">موسيقى وهدايا</div></div>
+          <button onclick="enterRoom('music')">دخول</button>
         </div>
       </div>
     </section>
 
     <section id="profilePage" class="page hidden">
       <div class="card">
-        <h2>ملفي الشخصي</h2>
-        <div class="field">
-          <label>الاسم المعروض</label>
-          <input id="editName" maxlength="30" placeholder="اكتب اسمك">
-        </div>
-        <button class="btn" id="saveProfileBtn">حفظ التعديلات</button>
-        <button class="btn alt" id="logoutBtn">تسجيل الخروج</button>
+        <h2>تعديل الهوية والدخولية</h2>
+        <label>الاسم المعروض</label>
+        <input id="editName" maxlength="30" placeholder="اكتب اسمك">
+        <label>رابط الصورة الشخصية</label>
+        <input id="editAvatar" placeholder="https://...">
+        <label>الدخولية والإطار</label>
+        <select id="editEntry">
+          <option value="none">دخولية عادية</option>
+          <option value="gold">دخولية ذهبية ملكية</option>
+          <option value="vip">دخولية بنفسجية VIP</option>
+        </select>
+        <button id="saveProfileBtn" style="width:100%;margin-top:8px">حفظ التعديلات</button>
+        <button id="logoutBtn" class="alt" style="width:100%;margin-top:8px">تسجيل الخروج</button>
         <div id="profileStatus" class="status"></div>
       </div>
+
       <div id="ownerPanel" class="card hidden">
-        <h2>♛ لوحة مالك التطبيق</h2>
-        <p class="muted">إدارة مستويات أعضاء وصال.</p>
-        <button class="btn" id="loadUsersBtn">عرض الأعضاء</button>
+        <h2>♛ لوحة المالك</h2>
+        <button id="loadUsersBtn">عرض الأعضاء</button>
         <div id="ownerUsers"></div>
       </div>
     </section>
 
     <section id="roomPage" class="page hidden">
+      <h2 id="roomTitle">الغرفة</h2>
+      <div id="entryBanner" class="entryBanner hidden"></div>
+      <div id="voiceStatus" class="muted">لم تنضم بعد</div>
+
       <div class="card">
-        <h2 id="roomTitle">الغرفة الصوتية</h2>
-        <div class="voiceState" id="voiceStatus">لم تنضم إلى الغرفة بعد</div>
-        <div class="micPanel">
-          <h3>🎙️ نظام المايكات</h3>
-          <p class="muted" id="micStatus">انضم إلى الغرفة للاستماع وطلب المايك.</p>
-          <button class="btn" id="requestMicBtn">طلب المايك</button>
-          <button class="btn alt" id="toggleMicBtn" disabled>تشغيل الميكروفون</button>
-          <button class="btn soft" id="leaveRoomBtn">مغادرة الغرفة</button>
-          <div id="hostRequests"></div>
-          <div id="speakersList"></div>
+        <h3>🎙️ المايكات</h3>
+        <div id="micStatus" class="muted"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button id="requestMicBtn">طلب المايك</button>
+          <button id="toggleMicBtn" class="alt" disabled>تشغيل الميكروفون</button>
+          <button id="leaveRoomBtn" class="soft">مغادرة</button>
         </div>
-        <h3>أعضاء الغرفة</h3>
-        <div id="roomMembers"></div>
+        <div id="hostRequests"></div>
+        <div id="speakersList"></div>
       </div>
 
       <div class="card">
-        <h3>دردشة الغرفة</h3>
+        <h3>🎁 إرسال هدية</h3>
+        <select id="giftRecipient"></select>
+        <div class="giftBar">
+          <button class="giftBtn" onclick="sendGift('rose')">🌹 وردة (50)</button>
+          <button class="giftBtn" onclick="sendGift('crown')">👑 تاج (250)</button>
+          <button class="giftBtn" onclick="sendGift('car')">🏎️ سيارة (1000)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>أعضاء الغرفة</h3>
+        <div id="roomMembers" class="grid2"></div>
+      </div>
+
+      <div class="card">
+        <h3>الدردشة</h3>
         <div id="chatMessages" class="chatbox"></div>
         <div class="chatrow">
-          <input id="chatInput" maxlength="1000" placeholder="اكتب رسالة...">
+          <input id="chatInput" maxlength="500" placeholder="اكتب رسالة...">
           <button id="sendChatBtn">إرسال</button>
         </div>
         <div id="chatStatus" class="status"></div>
       </div>
     </section>
   </main>
-
-  <div class="foot">WISAL LIVE © وصال لايف</div>
 </div>
 
 <nav id="bottomNav" class="bottom hidden">
   <div class="bottomin">
-    <button class="nav active" onclick="showPage('homePage')">
-      <span>⌂</span>الرئيسية
-    </button>
-    <button class="nav" onclick="showPage('roomsPage')">
-      <span>🎙️</span>الغرف
-    </button>
-    <button class="nav" onclick="showPage('profilePage')">
-      <span>♙</span>حسابي
-    </button>
+    <button class="active" onclick="showPage('homePage')">الرئيسية</button>
+    <button onclick="showPage('roomsPage')">الغرف</button>
+    <button onclick="showPage('profilePage')">حسابي</button>
   </div>
 </nav>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
-import {
-  getAuth,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  sendPasswordResetEmail,
-  onAuthStateChanged,
-  signOut,
-  updateProfile
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-import {
-  getFirestore,
-  doc,
-  getDoc,
-  setDoc,
-  updateDoc,
-  collection,
-  addDoc,
-  deleteDoc,
-  onSnapshot,
-  query,
-  orderBy,
-  serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, addDoc, deleteDoc, onSnapshot, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBUilG1GIy2-4iSk7J5DkDMCW1HLoB8Us8",
@@ -691,940 +239,367 @@ const db = getFirestore(app);
 
 const API_URL = "https://wisal-live-server.onrender.com";
 const OWNER_UID = "1E8VRmMs64gGmcM48Nnw8gp5Byr1";
+const ENTRY_LABELS = { none: "دخولية عادية", gold: "دخولية ذهبية ملكية", vip: "دخولية بنفسجية VIP" };
+const ROOM_NAMES = { friends: "سهرة الأصدقاء", music: "نغمات وذكريات" };
+const DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#2b2038"/><text x="60" y="74" font-size="48" text-anchor="middle" fill="#ffe1a0">♛</text></svg>');
 
 let currentUser = null;
+let profile = { numericId: "", name: "عضو وصال", avatar: "", entryStyle: "none", level: 1, coins: 0 };
 let currentRoom = null;
-let currentRoomTitle = "";
 let isRoomHost = false;
 let micApproved = false;
 let micManuallyMuted = true;
 let localStream = null;
 let peers = {};
-let memberStop = null;
-let signalStop = null;
+let unsubs = [];
+let userStop = null;
 let heartbeat = null;
-let micRequestStop = null;
-let speakerStop = null;
-let ownMicRequestStop = null;
-let chatStop = null;
-let ownMemberStop = null;
-let ownerUsersCache = [];
+let roomMembersMap = new Map();
 
 const $ = id => document.getElementById(id);
+const status = (id, msg) => { if ($(id)) $(id).textContent = msg || ""; };
 
-function status(id, message) {
-  const el = $(id);
-  if (el) el.textContent = message || "";
+function generateNumericId() {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
+function applyFrame(el, style) {
+  el.classList.remove("frame-gold", "frame-vip");
+  if (style === "gold") el.classList.add("frame-gold");
+  if (style === "vip") el.classList.add("frame-vip");
 }
 
 function showPage(pageId) {
-  document.querySelectorAll(".page").forEach(p => p.classList.add("hidden"));
-  const page = $(pageId);
-  if (page) page.classList.remove("hidden");
-
-  document.querySelectorAll(".tab").forEach(t => {
-    t.classList.toggle("active", t.dataset.page === pageId);
-  });
-
-  document.querySelectorAll(".nav").forEach((n, i) => {
-    n.classList.toggle("active",
-      (pageId === "homePage" && i === 0) ||
-      (pageId === "roomsPage" && i === 1) ||
-      (pageId === "profilePage" && i === 2)
-    );
-  });
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("hidden", p.id !== pageId));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.page === pageId));
+  const idx = { homePage: 0, roomsPage: 1, profilePage: 2 }[pageId];
+  document.querySelectorAll(".bottomin button").forEach((b, i) => b.classList.toggle("active", i === idx));
 }
-
 window.showPage = showPage;
-
-document.querySelectorAll(".tab").forEach(tab => {
-  tab.addEventListener("click", () => showPage(tab.dataset.page));
-});
-
-function roomControlRef(roomId) {
-  return doc(db, "voiceRooms", roomId, "roomControl", "main");
-}
-
-function userRef(uid) {
-  return doc(db, "users", uid);
-}
-
-async function getIdToken() {
-  if (!currentUser) throw new Error("يجب تسجيل الدخول أولاً");
-  return await currentUser.getIdToken();
-}
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => showPage(t.dataset.page));
 
 async function apiRequest(path, method = "GET", body = null) {
-  const token = await getIdToken();
-  const response = await fetch(API_URL + path, {
+  if (!currentUser) throw new Error("يجب تسجيل الدخول أولاً");
+  const token = await currentUser.getIdToken();
+  const res = await fetch(API_URL + path, {
     method,
-    headers: {
-      "Authorization": "Bearer " + token,
-      "Content-Type": "application/json"
-    },
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
     body: body ? JSON.stringify(body) : undefined
   });
-
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(data.error || data.message || "تعذر تنفيذ الطلب");
-  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || data.message || "تعذر تنفيذ الطلب");
   return data;
 }
 
-async function loadUserProfile(user) {
-  const ref = userRef(user.uid);
-  const snap = await getDoc(ref);
+function renderProfileUI() {
+  $("userName").textContent = profile.name || "عضو وصال";
+  $("userIdBadge").textContent = "ID: " + (profile.numericId || "------");
+  const isOwner = currentUser?.uid === OWNER_UID;
+  $("ownerBadge").classList.toggle("hidden", !isOwner);
+  $("ownerPanel").classList.toggle("hidden", !isOwner);
+  $("userLevel").textContent = isOwner ? "MAX" : "المستوى " + Number(profile.level || 1);
+  $("userEntryLabel").textContent = ENTRY_LABELS[profile.entryStyle] || ENTRY_LABELS.none;
+  $("coinBalance").textContent = Number(profile.coins ?? 0);
+  $("avatar").src = profile.avatar || DEFAULT_AVATAR;
+  applyFrame($("avatar"), profile.entryStyle);
+  $("editName").value = profile.name || "";
+  $("editAvatar").value = profile.avatar || "";
+  $("editEntry").value = profile.entryStyle || "none";
+}
 
+async function bindUserProfile(user) {
+  const ref = doc(db, "users", user.uid);
+  const snap = await getDoc(ref);
   if (!snap.exists()) {
     await setDoc(ref, {
       uid: user.uid,
-      name: user.displayName || "عضو جديد",
+      numericId: generateNumericId(),
       email: user.email || "",
-      coins: 500,
+      name: "عضو وصال",
+      avatar: "",
+      entryStyle: "none",
       level: 1,
+      coins: 500,
       createdAt: serverTimestamp()
     });
   }
-
-  const fresh = await getDoc(ref);
-  const data = fresh.data() || {};
-
-  $("userName").textContent = data.name || user.displayName || "عضو وصال";
-  $("userEmail").textContent = user.email || "";
-  $("editName").value = data.name || user.displayName || "";
-  $("coinBalance").textContent = Number(data.coins ?? 500);
-  $("userLevel").textContent = "المستوى " + Number(data.level || 1);
-
-  const isOwner = user.uid === OWNER_UID;
-  $("ownerBadge").classList.toggle("hidden", !isOwner);
-  $("ownerPanel").classList.toggle("hidden", !isOwner);
-
-  if (isOwner) {
-    $("userLevel").textContent = "MAX";
-  }
-}
-
-async function activateOwner() {
-  if (!currentUser || currentUser.uid !== OWNER_UID) return;
-  try {
-    await apiRequest("/api/owner/activate", "POST", {});
-  } catch (error) {
-    console.warn("Owner activation:", error.message);
-  }
+  if (userStop) userStop();
+  userStop = onSnapshot(ref, d => {
+    if (!d.exists()) return;
+    profile = { ...profile, ...d.data() };
+    renderProfileUI();
+  });
 }
 
 onAuthStateChanged(auth, async user => {
   currentUser = user;
-
   if (user) {
     $("authView").classList.add("hidden");
     $("appView").classList.remove("hidden");
     $("bottomNav").classList.remove("hidden");
-
-    try {
-      await loadUserProfile(user);
-      await activateOwner();
-      showPage("homePage");
-    } catch (error) {
-      alert("تعذر تحميل الحساب: " + error.message);
-    }
+    await bindUserProfile(user);
+    apiRequest("/api/owner/activate", "POST", {}).catch(() => {});
+    showPage("homePage");
   } else {
+    if (userStop) { userStop(); userStop = null; }
+    await stopVoice();
     $("authView").classList.remove("hidden");
     $("appView").classList.add("hidden");
     $("bottomNav").classList.add("hidden");
-    showPage("homePage");
   }
 });
 
 $("loginBtn").onclick = async () => {
-  const email = $("email").value.trim();
-  const password = $("password").value;
-  if (!email || !password) return status("authStatus", "أدخل البريد وكلمة المرور");
-
-  try {
-    $("loginBtn").disabled = true;
-    status("authStatus", "جارٍ تسجيل الدخول...");
-    await signInWithEmailAndPassword(auth, email, password);
-    status("authStatus", "تم تسجيل الدخول");
-  } catch (error) {
-    status("authStatus", error.message);
-  } finally {
-    $("loginBtn").disabled = false;
-  }
+  try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value); }
+  catch (e) { status("authStatus", e.message); }
 };
-
 $("signupBtn").onclick = async () => {
-  const email = $("email").value.trim();
-  const password = $("password").value;
-  if (!email || password.length < 6) {
-    return status("authStatus", "أدخل بريدًا صحيحًا وكلمة مرور من 6 أحرف على الأقل");
-  }
-
-  try {
-    $("signupBtn").disabled = true;
-    status("authStatus", "جارٍ إنشاء الحساب...");
-    await createUserWithEmailAndPassword(auth, email, password);
-    status("authStatus", "تم إنشاء الحساب");
-  } catch (error) {
-    status("authStatus", error.message);
-  } finally {
-    $("signupBtn").disabled = false;
-  }
+  try { await createUserWithEmailAndPassword(auth, $("email").value.trim(), $("password").value); }
+  catch (e) { status("authStatus", e.message); }
 };
-
 $("resetBtn").onclick = async () => {
-  const email = $("email").value.trim();
-  if (!email) return status("authStatus", "اكتب بريدك الإلكتروني أولاً");
-
-  try {
-    await sendPasswordResetEmail(auth, email);
-    status("authStatus", "تم إرسال رابط إعادة تعيين كلمة المرور");
-  } catch (error) {
-    status("authStatus", error.message);
-  }
+  try { await sendPasswordResetEmail(auth, $("email").value.trim()); status("authStatus", "تم إرسال الرابط"); }
+  catch (e) { status("authStatus", e.message); }
 };
-
-$("logoutBtn").onclick = async () => {
-  if (currentRoom) await stopVoice();
-  await signOut(auth);
-};
+$("logoutBtn").onclick = () => signOut(auth);
 
 $("saveProfileBtn").onclick = async () => {
-  if (!currentUser) return;
-
   const name = $("editName").value.trim();
-  if (name.length < 2) return status("profileStatus", "الاسم يجب أن يكون حرفين على الأقل");
-
+  const avatar = $("editAvatar").value.trim();
+  const entryStyle = $("editEntry").value;
+  if (name.length < 2) return status("profileStatus", "الاسم حرفان على الأقل");
   try {
-    await updateProfile(currentUser, { displayName: name });
-    await updateDoc(userRef(currentUser.uid), { name });
-    $("userName").textContent = name;
-    status("profileStatus", "تم حفظ الاسم بنجاح");
-  } catch (error) {
-    status("profileStatus", error.message);
-  }
+    await updateDoc(doc(db, "users", currentUser.uid), { name, avatar, entryStyle });
+    status("profileStatus", "تم الحفظ");
+  } catch (e) { status("profileStatus", e.message); }
 };
-  async function loadOwnerUsers() {
+
+$("loadUsersBtn").onclick = async () => {
   const box = $("ownerUsers");
-  box.innerHTML = '<p class="muted">جارٍ تحميل الأعضاء...</p>';
-
+  box.innerHTML = '<div class="muted">جارٍ التحميل...</div>';
   try {
-    const data = await apiRequest("/api/owner/users");
-    const users = data.users || [];
-    ownerUsersCache = users;
-
-    if (!users.length) {
-      box.innerHTML = '<p class="muted">لا يوجد أعضاء لعرضهم.</p>';
-      return;
-    }
-
+    const { users = [] } = await apiRequest("/api/owner/users");
     box.innerHTML = "";
-
-    users.forEach(user => {
+    users.forEach(u => {
       const card = document.createElement("div");
-      card.className = "ownerUserCard";
-
-      const email = document.createElement("div");
-      email.className = "userEmail";
-      email.textContent = user.email || "بدون بريد";
-
-      const uid = document.createElement("div");
-      uid.className = "userUid";
-      uid.textContent = user.uid || "";
-
-      const level = document.createElement("div");
-      level.className = "ownerLevel";
-      level.textContent = "المستوى الحالي: " + Number(user.level || 1);
-
-      const controls = document.createElement("div");
-      controls.className = "ownerControls";
-
-      const down = document.createElement("button");
-      down.className = "levelDown";
-      down.textContent = "− خفض المستوى";
-
-      const up = document.createElement("button");
-      up.className = "levelUp";
-      up.textContent = "+ رفع المستوى";
-
-      down.onclick = () => changeMemberLevel(user.uid, -1);
-      up.onclick = () => changeMemberLevel(user.uid, 1);
-
-      controls.append(down, up);
-      card.append(email, uid, level, controls);
+      card.className = "rowCard";
+      card.innerHTML = `<div><b>${u.name || "عضو"}</b> <span class="pill">ID: ${u.numericId || "----"}</span><div class="muted">المستوى ${u.level || 1}</div></div>`;
+      if (u.uid !== OWNER_UID) {
+        const up = document.createElement("button");
+        up.textContent = "+ مستوى";
+        up.onclick = async () => {
+          const next = Math.min(50, Number(u.level || 1) + 1);
+          await apiRequest(`/api/owner/users/${encodeURIComponent(u.uid)}/level`, "POST", { level: next });
+          $("loadUsersBtn").click();
+        };
+        card.appendChild(up);
+      }
       box.appendChild(card);
     });
-  } catch (error) {
-    box.innerHTML = "";
-    status("profileStatus", "تعذر تحميل الأعضاء: " + error.message);
-  }
-}
-
-async function changeMemberLevel(uid, change) {
-  if (!uid || uid === OWNER_UID) return;
-
-  const user = ownerUsersCache.find(item => item.uid === uid);
-  if (!user) return;
-
-  const currentLevel = Number(user.level || 1);
-  const newLevel = Math.max(1, Math.min(50, currentLevel + change));
-
-  if (newLevel === currentLevel) return;
-
-  try {
-    await apiRequest("/api/owner/users/" + encodeURIComponent(uid) + "/level", "POST", {
-      level: newLevel
-    });
-
-    user.level = newLevel;
-    await loadOwnerUsers();
-  } catch (error) {
-    alert("تعذر تعديل المستوى: " + error.message);
-  }
-}
-
-$("loadUsersBtn").onclick = loadOwnerUsers;
-
-const roomNames = {
-  friends: "سهرة الأصدقاء",
-  music: "نغمات وذكريات"
+  } catch (e) { status("profileStatus", e.message); }
 };
 
-window.enterRoom = async function(roomId) {
-  if (!currentUser) return;
-
-  if (currentRoom) {
-    await stopVoice();
+function renderRecipientSelect() {
+  const sel = $("giftRecipient");
+  sel.innerHTML = "";
+  roomMembersMap.forEach((m, uid) => {
+    if (uid === currentUser?.uid) return;
+    const opt = document.createElement("option");
+    opt.value = uid;
+    opt.textContent = `${m.name || "عضو"} (ID: ${m.numericId || "----"})`;
+    sel.appendChild(opt);
+  });
+  if (!sel.options.length) {
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = "لا يوجد أعضاء آخرون في الغرفة";
+    sel.appendChild(opt);
   }
+}
 
-  currentRoom = roomId;
-  currentRoomTitle = roomNames[roomId] || "الغرفة الصوتية";
-
-  $("roomTitle").textContent = currentRoomTitle;
-  $("voiceStatus").textContent = "جارٍ الانضمام إلى الغرفة...";
-  $("micStatus").textContent = "يمكنك الاستماع وطلب المايك من المضيف.";
-  $("requestMicBtn").disabled = false;
-  $("requestMicBtn").textContent = "طلب المايك";
-  $("toggleMicBtn").disabled = true;
-  $("toggleMicBtn").textContent = "تشغيل الميكروفون";
-  $("hostRequests").innerHTML = "";
-  $("speakersList").innerHTML = "";
-  $("roomMembers").innerHTML = "";
-  $("chatMessages").innerHTML = "";
-
-  showPage("roomPage");
-
+window.sendGift = async function(giftId) {
+  const recipientUid = $("giftRecipient").value;
+  if (!currentUser || !currentRoom || !recipientUid) return status("chatStatus", "اختر مستلماً أولاً");
+  const requestId = `${currentUser.uid}_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
+  status("chatStatus", "جارٍ إرسال الهدية...");
   try {
-    await startVoice();
-    listenRoomChat();
-  } catch (error) {
-    $("voiceStatus").textContent = "تعذر الانضمام: " + error.message;
-  }
+    const res = await apiRequest("/api/gifts/send", "POST", { roomId: currentRoom, recipientUid, giftId, requestId });
+    status("chatStatus", `تم إرسال ${res.giftName || giftId}`);
+  } catch (e) { status("chatStatus", e.message); }
 };
-
-function listenRoomChat() {
-  if (chatStop) {
-    chatStop();
-    chatStop = null;
-  }
-
-  const messagesRef = collection(db, "rooms", currentRoom, "messages");
-  const messagesQuery = query(messagesRef, orderBy("createdAt", "asc"));
-
-  chatStop = onSnapshot(messagesQuery, snapshot => {
-    const box = $("chatMessages");
-    box.innerHTML = "";
-
-    snapshot.forEach(messageDoc => {
-      const data = messageDoc.data();
-      const bubble = document.createElement("div");
-      bubble.className = "bubble" +
-        (data.senderUid === currentUser.uid ? " mine" : "");
-
-      const name = document.createElement("strong");
-      name.textContent = data.senderName || "عضو وصال";
-
-      const message = document.createElement("p");
-      message.textContent = data.text || "";
-
-      bubble.append(name, message);
-      box.appendChild(bubble);
-    });
-
-    box.scrollTop = box.scrollHeight;
-  }, error => {
-    status("chatStatus", "تعذر تحميل الدردشة: " + error.message);
-  });
-}
-
-async function sendRoomMessage() {
-  if (!currentUser || !currentRoom) return;
-
-  const input = $("chatInput");
-  const message = input.value.trim();
-
-  if (!message) return;
-
-  try {
-    await addDoc(collection(db, "rooms", currentRoom, "messages"), {
-      senderUid: currentUser.uid,
-      senderName: currentUser.displayName || $("userName").textContent,
-      text: message,
-      createdAt: serverTimestamp()
-    });
-
-    input.value = "";
-    status("chatStatus", "");
-  } catch (error) {
-    status("chatStatus", "تعذر إرسال الرسالة: " + error.message);
-  }
-}
-
-$("sendChatBtn").onclick = sendRoomMessage;
-
-$("chatInput").addEventListener("keydown", event => {
-  if (event.key === "Enter") sendRoomMessage();
-});
-  async function ensureRoomHost() {
-  const controlRef = roomControlRef(currentRoom);
-  const controlSnap = await getDoc(controlRef);
-
-  if (!controlSnap.exists()) {
-    try {
-      await setDoc(controlRef, {
-        hostUid: currentUser.uid,
-        hostName: currentUser.displayName || "مضيف الغرفة",
-        createdAt: serverTimestamp()
-      });
-    } catch (error) {
-      console.warn("تعذر إنشاء المضيف:", error);
-    }
-  }
-
-  const freshControl = await getDoc(controlRef);
-  const control = freshControl.data() || {};
-
-  isRoomHost = control.hostUid === currentUser.uid;
-  micApproved = isRoomHost;
-
-  if (isRoomHost) {
-    await setDoc(
-      doc(db, "voiceRooms", currentRoom, "speakers", currentUser.uid),
-      {
-        uid: currentUser.uid,
-        name: currentUser.displayName || "المضيف",
-        approvedAt: serverTimestamp()
-      }
-    );
-  }
-}
-
-function syncMicPermission() {
-  const track = localStream?.getAudioTracks()?.[0];
-
-  if (track) {
-    track.enabled = !!micApproved && !micManuallyMuted;
-  }
-
-  $("toggleMicBtn").disabled = !micApproved;
-  $("toggleMicBtn").textContent =
-    micManuallyMuted ? "تشغيل الميكروفون" : "إيقاف الميكروفون";
-
-  $("requestMicBtn").classList.toggle("hidden", isRoomHost || micApproved);
-
-  if (isRoomHost) {
-    status("micStatus", "أنت مضيف الغرفة وتملك صلاحية المايك.");
-  } else if (micApproved) {
-    status("micStatus", "تمت الموافقة على المايك. يمكنك تشغيله.");
-  } else {
-    status("micStatus", "يمكنك الاستماع وطلب المايك من المضيف.");
-  }
-}
-
-async function requestMic() {
-  if (!currentUser || !currentRoom || isRoomHost || micApproved) return;
-
-  try {
-    await setDoc(
-      doc(db, "voiceRooms", currentRoom, "micRequests", currentUser.uid),
-      {
-        uid: currentUser.uid,
-        name: currentUser.displayName || "عضو وصال",
-        status: "pending",
-        createdAt: serverTimestamp()
-      }
-    );
-
-    $("requestMicBtn").disabled = true;
-    $("requestMicBtn").textContent = "تم إرسال الطلب";
-    status("micStatus", "طلبك قيد انتظار موافقة المضيف.");
-  } catch (error) {
-    status("micStatus", "تعذر إرسال الطلب: " + error.message);
-  }
-}
-
-async function approveMic(uid) {
-  if (!isRoomHost || !uid) return;
-
-  try {
-    await setDoc(
-      doc(db, "voiceRooms", currentRoom, "speakers", uid),
-      {
-        uid,
-        approvedAt: serverTimestamp()
-      }
-    );
-
-    await updateDoc(
-      doc(db, "voiceRooms", currentRoom, "micRequests", uid),
-      { status: "approved" }
-    );
-  } catch (error) {
-    alert("تعذرت الموافقة: " + error.message);
-  }
-}
-
-async function denyMic(uid) {
-  if (!isRoomHost || !uid) return;
-
-  try {
-    await updateDoc(
-      doc(db, "voiceRooms", currentRoom, "micRequests", uid),
-      { status: "denied" }
-    );
-  } catch (error) {
-    alert("تعذر رفض الطلب: " + error.message);
-  }
-}
-
-async function lowerSpeaker(uid) {
-  if (!isRoomHost || !uid || uid === currentUser.uid) return;
-
-  try {
-    await deleteDoc(
-      doc(db, "voiceRooms", currentRoom, "speakers", uid)
-    );
-
-    const requestRef = doc(
-      db, "voiceRooms", currentRoom, "micRequests", uid
-    );
-
-    const requestSnap = await getDoc(requestRef);
-    if (requestSnap.exists()) {
-      await updateDoc(requestRef, { status: "lowered" });
-    }
-  } catch (error) {
-    alert("تعذر إنزال العضو: " + error.message);
-  }
-}
-
-function listenMicSystem() {
-  if (micRequestStop) micRequestStop();
-  if (speakerStop) speakerStop();
-  if (ownMicRequestStop) ownMicRequestStop();
-
-  const requestsRef = collection(
-    db, "voiceRooms", currentRoom, "micRequests"
-  );
-
-  const speakersRef = collection(
-    db, "voiceRooms", currentRoom, "speakers"
-  );
-
-  if (isRoomHost) {
-    micRequestStop = onSnapshot(requestsRef, snapshot => {
-      const box = $("hostRequests");
-      box.innerHTML = "<h3>طلبات المايك</h3>";
-
-      snapshot.forEach(item => {
-        const data = item.data();
-        if (data.status !== "pending") return;
-
-        const row = document.createElement("div");
-        row.className = "micRequest";
-
-        const name = document.createElement("span");
-        name.textContent = data.name || item.id;
-
-        const actions = document.createElement("div");
-
-        const approve = document.createElement("button");
-        approve.textContent = "موافقة";
-        approve.onclick = () => approveMic(item.id);
-
-        const deny = document.createElement("button");
-        deny.className = "deny";
-        deny.textContent = "رفض";
-        deny.onclick = () => denyMic(item.id);
-
-        actions.append(approve, deny);
-        row.append(name, actions);
-        box.appendChild(row);
-      });
-    });
-  } else {
-    ownMicRequestStop = onSnapshot(
-      doc(db, "voiceRooms", currentRoom, "micRequests", currentUser.uid),
-      snapshot => {
-        if (!snapshot.exists()) {
-          $("requestMicBtn").disabled = false;
-          $("requestMicBtn").textContent = "طلب المايك";
-          return;
-        }
-
-        const state = snapshot.data().status;
-
-        if (state === "pending") {
-          $("requestMicBtn").disabled = true;
-          $("requestMicBtn").textContent = "طلبك قيد الانتظار";
-        } else if (state === "denied" || state === "lowered") {
-          $("requestMicBtn").disabled = false;
-          $("requestMicBtn").textContent = "طلب المايك مجدداً";
-        }
-      }
-    );
-  }
-
-  speakerStop = onSnapshot(speakersRef, snapshot => {
-    const box = $("speakersList");
-    box.innerHTML = "<h3>المتحدثون على المايك</h3>";
-
-    let myApproval = false;
-
-    snapshot.forEach(item => {
-      const data = item.data();
-      const uid = item.id;
-
-      if (uid === currentUser.uid) myApproval = true;
-
-      const row = document.createElement("div");
-      row.className = "micRequest";
-
-      const name = document.createElement("span");
-      name.textContent =
-        (data.name || (uid === currentUser.uid ? "أنت" : "عضو")) +
-        (uid === currentUser.uid ? " • أنت" : "");
-
-      row.appendChild(name);
-
-      if (isRoomHost && uid !== currentUser.uid) {
-        const lower = document.createElement("button");
-        lower.className = "deny";
-        lower.textContent = "إنزال";
-        lower.onclick = () => lowerSpeaker(uid);
-        row.appendChild(lower);
-      }
-
-      box.appendChild(row);
-    });
-
-    if (!isRoomHost) {
-      micApproved = myApproval;
-      if (myApproval) micManuallyMuted = true;
-      syncMicPermission();
-    }
-  });
-}
 
 function peerFor(otherUid) {
   if (peers[otherUid]) return peers[otherUid];
-
-  const pc = new RTCPeerConnection({
-    iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
-  });
-
+  const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
   peers[otherUid] = pc;
-
-  if (localStream) {
-    localStream.getTracks().forEach(track => {
-      pc.addTrack(track, localStream);
+  localStream?.getTracks().forEach(t => pc.addTrack(t, localStream));
+  pc.onicecandidate = async ev => {
+    if (!ev.candidate || !currentRoom) return;
+    await addDoc(collection(db, "voiceRooms", currentRoom, "signals"), {
+      from: currentUser.uid, to: otherUid, type: "candidate", candidate: ev.candidate.toJSON(), createdAt: serverTimestamp()
     });
-  }
-
-  pc.onicecandidate = async event => {
-    if (!event.candidate || !currentRoom) return;
-
-    await addDoc(
-      collection(db, "voiceRooms", currentRoom, "signals"),
-      {
-        from: currentUser.uid,
-        to: otherUid,
-        type: "candidate",
-        candidate: event.candidate.toJSON(),
-        createdAt: serverTimestamp()
-      }
-    );
   };
-
-  pc.ontrack = event => {
-    let audio = document.getElementById("audio-" + otherUid);
-
-    if (!audio) {
-      audio = document.createElement("audio");
-      audio.id = "audio-" + otherUid;
-      audio.autoplay = true;
-      audio.playsInline = true;
-      document.body.appendChild(audio);
-    }
-
-    audio.srcObject = event.streams[0];
+  pc.ontrack = ev => {
+    let audio = $("audio-" + otherUid);
+    if (!audio) { audio = document.createElement("audio"); audio.id = "audio-" + otherUid; audio.autoplay = true; audio.playsInline = true; document.body.appendChild(audio); }
+    audio.srcObject = ev.streams[0];
     audio.play().catch(() => {});
   };
-
   return pc;
 }
 
-async function startVoice() {
-  const { where } = await import(
-    "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
-  );
+function syncMic() {
+  const track = localStream?.getAudioTracks()?.[0];
+  if (track) track.enabled = !!micApproved && !micManuallyMuted;
+  $("toggleMicBtn").disabled = !micApproved;
+  $("toggleMicBtn").textContent = micManuallyMuted ? "تشغيل الميكروفون" : "إيقاف الميكروفون";
+  $("requestMicBtn").classList.toggle("hidden", isRoomHost || micApproved);
+  $("micStatus").textContent = isRoomHost ? "أنت مضيف الغرفة." : micApproved ? "تمت الموافقة على المايك." : "يمكنك الاستماع وطلب المايك.";
+}
 
-  localStream = await navigator.mediaDevices.getUserMedia({
-    audio: true,
-    video: false
-  });
+window.enterRoom = async function(roomId) {
+  if (!currentUser) return;
+  await stopVoice();
+  currentRoom = roomId;
+  $("roomTitle").textContent = ROOM_NAMES[roomId] || "الغرفة";
+  showPage("roomPage");
 
+  localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
   micManuallyMuted = true;
-  localStream.getAudioTracks().forEach(track => {
-    track.enabled = false;
+  localStream.getAudioTracks().forEach(t => t.enabled = false);
+
+  const ctrlRef = doc(db, "voiceRooms", roomId, "roomControl", "main");
+  const ctrlSnap = await getDoc(ctrlRef);
+  if (!ctrlSnap.exists()) await setDoc(ctrlRef, { hostUid: currentUser.uid, hostName: profile.name, createdAt: serverTimestamp() });
+  const hostUid = (await getDoc(ctrlRef)).data()?.hostUid;
+  isRoomHost = hostUid === currentUser.uid;
+  micApproved = isRoomHost;
+  syncMic();
+
+  await setDoc(doc(db, "voiceRooms", roomId, "members", currentUser.uid), {
+    uid: currentUser.uid, numericId: profile.numericId, name: profile.name, avatar: profile.avatar, entryStyle: profile.entryStyle, joinedAt: serverTimestamp()
   });
 
-  await ensureRoomHost();
-
-  const memberRef = doc(
-    db, "voiceRooms", currentRoom, "members", currentUser.uid
-  );
-
-  await setDoc(memberRef, {
-    uid: currentUser.uid,
-    name: currentUser.displayName || "عضو وصال",
-    joinedAt: serverTimestamp()
+  await addDoc(collection(db, "voiceRooms", roomId, "events"), {
+    text: `✨ دخل ${profile.name} (ID: ${profile.numericId}) — ${ENTRY_LABELS[profile.entryStyle] || ""}`,
+    createdAt: serverTimestamp()
   });
 
-  listenMicSystem();
+  unsubs.push(onSnapshot(query(collection(db, "voiceRooms", roomId, "events"), orderBy("createdAt", "desc"), limit(1)), snap => {
+    const ev = snap.docs[0]?.data();
+    if (!ev) return;
+    $("entryBanner").textContent = ev.text;
+    $("entryBanner").classList.remove("hidden");
+  }));
 
-  memberStop = onSnapshot(
-    collection(db, "voiceRooms", currentRoom, "members"),
-    snapshot => {
-      $("roomMembers").innerHTML = "";
+  unsubs.push(onSnapshot(collection(db, "voiceRooms", roomId, "members"), snap => {
+    roomMembersMap.clear();
+    const box = $("roomMembers");
+    box.innerHTML = "";
+    snap.forEach(d => {
+      const m = d.data();
+      roomMembersMap.set(d.id, m);
+      const card = document.createElement("div");
+      card.className = "rowCard";
+      card.innerHTML = `<div><b>${m.name || "عضو"}</b><div class="muted">ID: ${m.numericId || "----"}</div></div>`;
+      box.appendChild(card);
+    });
+    renderRecipientSelect();
+  }));
 
-      snapshot.forEach(item => {
-        const data = item.data();
-        const row = document.createElement("div");
-        row.className = "member";
-        row.textContent = data.name || "عضو وصال";
-        $("roomMembers").appendChild(row);
-      });
-    }
-  );
-
-  const signalsQuery = query(
-    collection(db, "voiceRooms", currentRoom, "signals"),
-    where("to", "==", currentUser.uid)
-  );
-
-  signalStop = onSnapshot(signalsQuery, async snapshot => {
-    for (const change of snapshot.docChanges()) {
-      if (change.type !== "added") continue;
-
-      const data = change.doc.data();
-      const fromUid = data.from;
-
-      try {
-        const pc = peerFor(fromUid);
-
-        if (data.type === "offer") {
-          await pc.setRemoteDescription(data.offer);
-          const answer = await pc.createAnswer();
-          await pc.setLocalDescription(answer);
-
-          await addDoc(
-            collection(db, "voiceRooms", currentRoom, "signals"),
-            {
-              from: currentUser.uid,
-              to: fromUid,
-              type: "answer",
-              answer: {
-                type: answer.type,
-                sdp: answer.sdp
-              },
-              createdAt: serverTimestamp()
-            }
-          );
-        } else if (data.type === "answer") {
-          await pc.setRemoteDescription(data.answer);
-        } else if (data.type === "candidate" && data.candidate) {
-          await pc.addIceCandidate(data.candidate);
-        }
-
-        await deleteDoc(change.doc.ref);
-      } catch (error) {
-        console.warn("Signal error:", error);
+  unsubs.push(onSnapshot(collection(db, "voiceRooms", roomId, "speakers"), snap => {
+    const box = $("speakersList");
+    box.innerHTML = "<h4>المتحدثون</h4>";
+    let mine = false;
+    snap.forEach(d => {
+      const s = d.data();
+      if (d.id === currentUser.uid) mine = true;
+      const row = document.createElement("div");
+      row.className = "rowCard";
+      row.innerHTML = `<span>${s.name || "عضو"} (ID: ${s.numericId || "----"})</span>`;
+      if (isRoomHost && d.id !== currentUser.uid) {
+        const down = document.createElement("button");
+        down.className = "deny"; down.textContent = "إنزال";
+        down.onclick = () => deleteDoc(doc(db, "voiceRooms", roomId, "speakers", d.id));
+        row.appendChild(down);
       }
-    }
-  });
+      box.appendChild(row);
+    });
+    if (!isRoomHost) { micApproved = mine; syncMic(); }
+  }));
 
-  if (heartbeat) clearInterval(heartbeat);
-  heartbeat = setInterval(() => {
-    setDoc(memberRef, { lastSeen: serverTimestamp() }, { merge: true })
-      .catch(() => {});
-  }, 20000);
-
-  syncMicPermission();
-  $("voiceStatus").textContent = "أنت داخل الغرفة وتستطيع الاستماع.";
-}
-
-$("requestMicBtn").onclick = requestMic;
-
-$("toggleMicBtn").onclick = () => {
-  if (!micApproved) return;
-
-  micManuallyMuted = !micManuallyMuted;
-  syncMicPermission();
-};
-  let peerOfferStop = null;
-
-async function startPeerOffers() {
-  if (peerOfferStop) peerOfferStop();
-
-  peerOfferStop = onSnapshot(
-    collection(db, "voiceRooms", currentRoom, "members"),
-    snapshot => {
-      snapshot.docChanges().forEach(async change => {
-        if (change.type !== "added") return;
-
-        const otherUid = change.doc.id;
-
-        if (otherUid === currentUser.uid) return;
-
-        // جهاز واحد فقط يبدأ الاتصال لتجنب تكرار العروض.
-        if (currentUser.uid.localeCompare(otherUid) >= 0) return;
-
-        try {
-          const pc = peerFor(otherUid);
-          const offer = await pc.createOffer();
-          await pc.setLocalDescription(offer);
-
-          await addDoc(
-            collection(db, "voiceRooms", currentRoom, "signals"),
-            {
-              from: currentUser.uid,
-              to: otherUid,
-              type: "offer",
-              offer: {
-                type: offer.type,
-                sdp: offer.sdp
-              },
-              createdAt: serverTimestamp()
-            }
-          );
-        } catch (error) {
-          console.warn("Offer error:", error);
-        }
+  if (isRoomHost) {
+    unsubs.push(onSnapshot(collection(db, "voiceRooms", roomId, "micRequests"), snap => {
+      const box = $("hostRequests");
+      box.innerHTML = "<h4>طلبات المايك</h4>";
+      snap.forEach(d => {
+        const r = d.data();
+        if (r.status !== "pending") return;
+        const row = document.createElement("div");
+        row.className = "rowCard";
+        row.innerHTML = `<span>${r.name || "عضو"} (ID: ${r.numericId || "----"})</span>`;
+        const ok = document.createElement("button");
+        ok.textContent = "موافقة";
+        ok.onclick = async () => {
+          await setDoc(doc(db, "voiceRooms", roomId, "speakers", d.id), { uid: d.id, name: r.name, numericId: r.numericId, approvedAt: serverTimestamp() });
+          await updateDoc(d.ref, { status: "approved" });
+        };
+        row.appendChild(ok);
+        box.appendChild(row);
       });
-    }
-  );
+    }));
+  }
+
+  unsubs.push(onSnapshot(query(collection(db, "rooms", roomId, "messages"), orderBy("createdAt", "asc")), snap => {
+    const box = $("chatMessages");
+    box.innerHTML = "";
+    snap.forEach(d => {
+      const m = d.data();
+      const div = document.createElement("div");
+      div.className = "bubble" + (m.type === "gift" ? " gift" : "");
+      div.innerHTML = `<b>${m.senderName || "عضو"}</b> <span class="pill">ID: ${m.senderNumericId || "----"}</span><div>${m.text || ""}</div>`;
+      box.appendChild(div);
+    });
+    box.scrollTop = box.scrollHeight;
+  }));
+
+  heartbeat = setInterval(() => setDoc(doc(db, "voiceRooms", roomId, "members", currentUser.uid), { lastSeen: serverTimestamp() }, { merge: true }).catch(() => {}), 20000);
+  $("voiceStatus").textContent = "أنت داخل الغرفة.";
+};
+
+$("requestMicBtn").onclick = async () => {
+  await setDoc(doc(db, "voiceRooms", currentRoom, "micRequests", currentUser.uid), {
+    uid: currentUser.uid, numericId: profile.numericId, name: profile.name, status: "pending", createdAt: serverTimestamp()
+  });
+  $("requestMicBtn").disabled = true;
+};
+$("toggleMicBtn").onclick = () => { micManuallyMuted = !micManuallyMuted; syncMic(); };
+
+async function sendMsg() {
+  const txt = $("chatInput").value.trim();
+  if (!txt || !currentRoom) return;
+  await addDoc(collection(db, "rooms", currentRoom, "messages"), {
+    senderUid: currentUser.uid, senderNumericId: profile.numericId, senderName: profile.name, text: txt, createdAt: serverTimestamp()
+  });
+  $("chatInput").value = "";
 }
+$("sendChatBtn").onclick = sendMsg;
+$("chatInput").addEventListener("keydown", e => { if (e.key === "Enter") sendMsg(); });
 
 async function stopVoice() {
-  if (heartbeat) {
-    clearInterval(heartbeat);
-    heartbeat = null;
-  }
-
-  if (memberStop) {
-    memberStop();
-    memberStop = null;
-  }
-
-  if (signalStop) {
-    signalStop();
-    signalStop = null;
-  }
-
-  if (micRequestStop) {
-    micRequestStop();
-    micRequestStop = null;
-  }
-
-  if (speakerStop) {
-    speakerStop();
-    speakerStop = null;
-  }
-
-  if (ownMicRequestStop) {
-    ownMicRequestStop();
-    ownMicRequestStop = null;
-  }
-
-  if (peerOfferStop) {
-    peerOfferStop();
-    peerOfferStop = null;
-  }
-
-  if (chatStop) {
-    chatStop();
-    chatStop = null;
-  }
-
-  Object.values(peers).forEach(pc => {
-    try { pc.close(); } catch (error) {}
-  });
-
+  if (heartbeat) { clearInterval(heartbeat); heartbeat = null; }
+  unsubs.splice(0).forEach(fn => fn());
+  Object.values(peers).forEach(pc => { try { pc.close(); } catch {} });
   peers = {};
-
-  document.querySelectorAll('audio[id^="audio-"]').forEach(audio => {
-    audio.pause();
-    audio.srcObject = null;
-    audio.remove();
-  });
-
-  if (localStream) {
-    localStream.getTracks().forEach(track => track.stop());
-    localStream = null;
-  }
-
+  localStream?.getTracks().forEach(t => t.stop());
+  localStream = null;
   if (currentUser && currentRoom) {
-    try {
-      await deleteDoc(
-        doc(db, "voiceRooms", currentRoom, "members", currentUser.uid)
-      );
-    } catch (error) {
-      console.warn("Member cleanup:", error);
-    }
+    await deleteDoc(doc(db, "voiceRooms", currentRoom, "members", currentUser.uid)).catch(() => {});
   }
-
   currentRoom = null;
-  currentRoomTitle = "";
-  isRoomHost = false;
-  micApproved = false;
-  micManuallyMuted = true;
-
-  $("voiceStatus").textContent = "غادرت الغرفة.";
-  $("micStatus").textContent = "انضم إلى غرفة لطلب المايك.";
-  $("requestMicBtn").disabled = false;
-  $("requestMicBtn").textContent = "طلب المايك";
-  $("toggleMicBtn").disabled = true;
-  $("toggleMicBtn").textContent = "تشغيل الميكروفون";
-  $("hostRequests").innerHTML = "";
-  $("speakersList").innerHTML = "";
-  $("roomMembers").innerHTML = "";
-  $("chatMessages").innerHTML = "";
+  roomMembersMap.clear();
 }
-
-$("leaveRoomBtn").onclick = async () => {
-  await stopVoice();
-  showPage("roomsPage");
-};
-
-const originalStartVoice = startVoice;
-
-startVoice = async function() {
-  await originalStartVoice();
-  await startPeerOffers();
-};
-
+$("leaveRoomBtn").onclick = async () => { await stopVoice(); showPage("roomsPage"); };
 </script>
 </body>
 </html>

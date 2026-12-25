@@ -3,32 +3,31 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WISAL LIVE | وصال لايف</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
+body{margin:0;background:#090909;color:#fff;font-family:Arial}
 header{text-align:center;padding:20px;background:#17130b;border-bottom:1px solid #c99b36}
-.logo{font-size:29px;font-weight:bold;color:#e8bd59}
-header p{color:#bbb}
-main{max-width:520px;margin:20px auto;padding:12px}
-.panel{background:#171717;border:1px solid #806329;border-radius:16px;padding:17px;margin-bottom:16px}
+.logo{font-size:30px;font-weight:bold;color:#e8bd59}
+main{max-width:520px;margin:auto;padding:14px}
+.panel{background:#171717;border:1px solid #806329;border-radius:16px;padding:17px;margin-bottom:15px}
 h2{text-align:center;color:#e8bd59}
 input,button{width:100%;padding:13px;margin:6px 0;border-radius:9px;font-size:16px}
 input{background:#090909;border:1px solid #555;color:white}
 button{background:linear-gradient(90deg,#a87820,#f2d17a);border:0;font-weight:bold;color:#17100a;cursor:pointer}
 .secondary{background:#292929;color:white;border:1px solid #806329}
 .room{padding:14px;background:#242020;border-radius:12px;margin:10px 0;border:1px solid #51401e}
-#app{display:none}
-#message{text-align:center;color:#e8bd59}
+#app,#chatPanel,#voicePanel{display:none}
 #profilePhoto{width:100px;height:100px;border-radius:50%;object-fit:cover;border:3px solid #e8bd59;display:block;margin:10px auto}
-#chatPanel{display:none}
-#messages{height:300px;overflow-y:auto;background:#090909;border:1px solid #51401e;border-radius:12px;padding:10px}
-.msg{background:#242020;border-radius:10px;padding:9px;margin:8px 0;overflow-wrap:anywhere}
+#messages{height:240px;overflow:auto;background:#090909;padding:10px;border-radius:10px}
+.msg{background:#242020;padding:9px;margin:8px 0;border-radius:10px;overflow-wrap:anywhere}
 .msg b{color:#e8bd59}
-.msg small{color:#888;display:block;margin-top:5px}
-#chatInput{width:72%;display:inline-block}
-#sendBtn{width:25%;display:inline-block}
+#chatInput{width:70%;display:inline-block}
+#sendBtn{width:27%;display:inline-block}
+#voiceStatus,#profileMessage,#chatStatus{text-align:center;color:#e8bd59}
+.member{padding:9px;margin:6px;background:#292929;border-radius:8px}
+audio{display:none}
 footer{text-align:center;color:#777;padding:20px}
 </style>
 </head>
@@ -40,53 +39,61 @@ footer{text-align:center;color:#777;padding:20px}
 </header>
 
 <main>
+
 <section class="panel" id="auth">
 <h2>أهلاً بك في وِصال لايف</h2>
 <input id="email" type="email" placeholder="البريد الإلكتروني">
 <input id="password" type="password" placeholder="كلمة المرور">
-<button onclick="signup()">إنشاء حساب جديد</button>
+<button onclick="signup()">إنشاء حساب</button>
 <button class="secondary" onclick="login()">تسجيل الدخول</button>
 <p id="message"></p>
 </section>
 
 <section id="app">
+
 <div class="panel">
 <h2>ملفي الشخصي 👑</h2>
-<img id="profilePhoto" alt="الصورة الشخصية" src="https://placehold.co/100x100/171717/e8bd59?text=W">
-<input id="displayName" maxlength="30" placeholder="اسمك في وِصال">
+<img id="profilePhoto" src="https://placehold.co/100x100/171717/e8bd59?text=W" alt="الصورة الشخصية">
+<input id="displayName" maxlength="30" placeholder="اسمك">
 <input id="photoFile" type="file" accept="image/*">
 <button onclick="saveProfile()">حفظ الملف الشخصي</button>
-<p id="profileMessage" style="text-align:center;color:#e8bd59"></p>
+<p id="profileMessage"></p>
 <p id="userEmail"></p>
-<p>رصيدك: <b id="coinBalance" style="color:#e8bd59">500</b> عملة</p>
-<small>الرصيد تجريبي وغير قابل للسحب.</small>
+<p>رصيدك: <b id="coinBalance">500</b> عملة</p>
 <button class="secondary" onclick="logout()">تسجيل الخروج</button>
 </div>
 
 <div class="panel" id="roomsPanel">
-<h2>غرف وِصال لايف 🎙️</h2>
+<h2>غرف وِصال لايف</h2>
 <div class="room">
 <b>🎙️ سهرة الأصدقاء</b>
-<p>غرفة اجتماعية</p>
+<p>غرفة صوتية واجتماعية</p>
 <button onclick="openRoom('friends','سهرة الأصدقاء')">دخول الغرفة</button>
 </div>
 <div class="room">
 <b>🎵 نغمات وذكريات</b>
-<p>غرفة الموسيقى</p>
+<p>غرفة صوتية واجتماعية</p>
 <button onclick="openRoom('music','نغمات وذكريات')">دخول الغرفة</button>
 </div>
 </div>
 
 <div class="panel" id="chatPanel">
-<h2 id="roomTitle">الدردشة</h2>
-<div id="messages">
-<p style="text-align:center;color:#888">جارٍ تحميل الرسائل...</p>
-</div>
-<input id="chatInput" maxlength="1000" placeholder="اكتب رسالتك...">
+<h2 id="roomTitle">دردشة الغرفة</h2>
+<div id="messages"></div>
+<input id="chatInput" maxlength="1000" placeholder="اكتب رسالتك">
 <button id="sendBtn" onclick="sendMessage()">إرسال</button>
-<button class="secondary" onclick="closeRoom()">العودة إلى الغرف</button>
-<p id="chatStatus" style="color:#e8bd59;text-align:center"></p>
+<p id="chatStatus"></p>
+<button class="secondary" onclick="closeRoom()">العودة للغرف</button>
 </div>
+
+<div class="panel" id="voicePanel">
+<h2>🎙️ البث الصوتي</h2>
+<p id="voiceStatus">لم تبدأ الاتصال بعد</p>
+<div id="membersList"></div>
+<button id="micButton" onclick="toggleMic()">إيقاف الميكروفون</button>
+<button class="secondary" onclick="leaveVoice()">مغادرة البث</button>
+</div>
+
 </section>
 </main>
 
@@ -97,7 +104,7 @@ footer{text-align:center;color:#777;padding:20px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
 <script>
-const firebaseConfig = {
+const firebaseConfig={
 apiKey:"AIzaSyBUilG1GIy2-4iSk7J5DkDMCW1HLoB8Us8",
 authDomain:"wisal-live-9b8aa.firebaseapp.com",
 projectId:"wisal-live-9b8aa",
@@ -112,28 +119,50 @@ const auth=firebase.auth();
 const db=firebase.firestore();
 
 let currentUser=null;
+let profile={};
 let photoData="";
 let currentRoom=null;
-let unsubscribeMessages=null;
-let profileData={};
+let chatUnsubscribe=null;
+
+let localStream=null;
+let mySession=null;
+let memberUnsubscribe=null;
+let signalUnsubscribe=null;
+let heartbeat=null;
+let peers={};
+let remoteSessions={};
+let offered={};
+let pendingIce={};
+let processedSignals={};
+
+const rtcConfig={
+iceServers:[
+{urls:"stun:stun.l.google.com:19302"},
+{urls:"stun:stun1.l.google.com:19302"}
+]
+};
+
+function showMessage(t){
+document.getElementById("message").textContent=t;
+}
 
 function signup(){
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
 if(!email||password.length<6){
-document.getElementById("message").textContent="أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل";
+showMessage("أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل");
 return;
 }
 auth.createUserWithEmailAndPassword(email,password)
-.then(()=>document.getElementById("message").textContent="تم إنشاء الحساب")
-.catch(e=>document.getElementById("message").textContent=e.message);
+.then(()=>showMessage("تم إنشاء الحساب"))
+.catch(e=>showMessage(e.message));
 }
 
 function login(){
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
 auth.signInWithEmailAndPassword(email,password)
-.catch(e=>document.getElementById("message").textContent=e.message);
+.catch(e=>showMessage(e.message));
 }
 
 async function saveUserProfile(user){
@@ -153,20 +182,14 @@ await ref.set({
 email:user.email||"",
 lastLoginAt:firebase.firestore.FieldValue.serverTimestamp()
 },{merge:true});
-const result=await ref.get();
-return result.data();
+return (await ref.get()).data();
 }
 
 document.getElementById("photoFile").addEventListener("change",function(){
 const file=this.files[0];
 if(!file)return;
-if(!file.type.startsWith("image/")){
-alert("اختر صورة صحيحة");
-this.value="";
-return;
-}
-if(file.size>5*1024*1024){
-alert("اختر صورة حجمها أقل من 5 ميغابايت");
+if(!file.type.startsWith("image/")||file.size>5*1024*1024){
+alert("اختر صورة صحيحة أقل من 5 ميغابايت");
 this.value="";
 return;
 }
@@ -188,104 +211,355 @@ reader.readAsDataURL(file);
 });
 
 async function saveProfile(){
-if(!currentUser)return;
 const name=document.getElementById("displayName").value.trim();
-const status=document.getElementById("profileMessage");
 if(name.length<2){
-status.textContent="اكتب اسماً من حرفين على الأقل";
+document.getElementById("profileMessage").textContent="اكتب اسماً صحيحاً";
 return;
 }
-status.textContent="جارٍ الحفظ...";
 try{
-const data={
-displayName:name,
-updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-};
+const data={displayName:name};
 if(photoData)data.photo=photoData;
 await db.collection("users").doc(currentUser.uid).set(data,{merge:true});
+profile={...profile,...data};
 photoData="";
-profileData={...profileData,...data};
-status.textContent="تم حفظ الملف الشخصي بنجاح 👑";
+document.getElementById("profileMessage").textContent="تم الحفظ بنجاح";
 }catch(e){
-status.textContent="خطأ في الحفظ: "+e.message;
+document.getElementById("profileMessage").textContent=e.message;
 }
 }
 
-async function openRoom(roomId,title){
-if(!currentUser)return;
-closeRoom(false);
-currentRoom=roomId;
+async function openRoom(id,title){
+closeRoom();
+currentRoom=id;
 document.getElementById("roomsPanel").style.display="none";
 document.getElementById("chatPanel").style.display="block";
-document.getElementById("roomTitle").textContent="🎙️ "+title;
-document.getElementById("messages").innerHTML="<p style='text-align:center'>جارٍ تحميل الرسائل...</p>";
+document.getElementById("roomTitle").textContent=title;
+document.getElementById("messages").innerHTML="";
 
-unsubscribeMessages=db.collection("rooms").doc(roomId)
-.collection("messages")
-.orderBy("createdAt","asc")
-.limitToLast(100)
-.onSnapshot(snapshot=>{
+chatUnsubscribe=db.collection("rooms").doc(id)
+.collection("messages").orderBy("createdAt","asc")
+.limitToLast(100).onSnapshot(s=>{
 const box=document.getElementById("messages");
 box.innerHTML="";
-snapshot.forEach(doc=>{
-const m=doc.data();
+s.forEach(d=>{
+const m=d.data();
 const item=document.createElement("div");
 item.className="msg";
-const name=document.createElement("b");
-name.textContent=m.senderName||"عضو";
-const text=document.createElement("div");
-text.textContent=m.text||"";
-const time=document.createElement("small");
-time.textContent=m.createdAt&&m.createdAt.toDate?
-m.createdAt.toDate().toLocaleTimeString("ar",{hour:"2-digit",minute:"2-digit"}):"";
-item.append(name,text,time);
+const b=document.createElement("b");
+b.textContent=m.senderName||"عضو";
+const t=document.createElement("div");
+t.textContent=m.text||"";
+item.append(b,t);
 box.appendChild(item);
 });
 box.scrollTop=box.scrollHeight;
-},error=>{
-document.getElementById("chatStatus").textContent="تعذر تحميل الرسائل: "+error.message;
+},e=>{
+document.getElementById("chatStatus").textContent=e.message;
 });
 }
 
 async function sendMessage(){
-if(!currentUser||!currentRoom)return;
 const input=document.getElementById("chatInput");
 const text=input.value.trim();
-if(!text)return;
-const button=document.getElementById("sendBtn");
-button.disabled=true;
+if(!text||!currentRoom)return;
 try{
-const profile=(await db.collection("users").doc(currentUser.uid).get()).data()||{};
 await db.collection("rooms").doc(currentRoom)
 .collection("messages").add({
-text:text,
+text,
 senderUid:currentUser.uid,
 senderName:profile.displayName||currentUser.email||"عضو",
 createdAt:firebase.firestore.FieldValue.serverTimestamp()
 });
 input.value="";
-document.getElementById("chatStatus").textContent="";
 }catch(e){
-document.getElementById("chatStatus").textContent="تعذر إرسال الرسالة: "+e.message;
+document.getElementById("chatStatus").textContent=e.message;
 }
-button.disabled=false;
 }
 
 document.getElementById("chatInput").addEventListener("keydown",e=>{
 if(e.key==="Enter")sendMessage();
 });
 
-function closeRoom(showRooms=true){
-if(unsubscribeMessages){
-unsubscribeMessages();
-unsubscribeMessages=null;
-}
+function closeRoom(){
+if(chatUnsubscribe){chatUnsubscribe();chatUnsubscribe=null;}
 currentRoom=null;
 document.getElementById("chatPanel").style.display="none";
-if(showRooms)document.getElementById("roomsPanel").style.display="block";
+if(currentUser)document.getElementById("roomsPanel").style.display="block";
 }
 
-function logout(){
+function signalCollection(){
+return db.collection("voiceRooms").doc(currentRoom)
+.collection("signals");
+}
+
+async function sendSignal(to,toSession,type,data){
+await signalCollection().add({
+from:currentUser.uid,
+to,
+fromSession:mySession,
+toSession,
+type,
+data,
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+}
+
+function createPeer(remoteUid,remoteSession){
+if(peers[remoteUid])return peers[remoteUid];
+
+remoteSessions[remoteUid]=remoteSession;
+const pc=new RTCPeerConnection(rtcConfig);
+peers[remoteUid]=pc;
+pendingIce[remoteUid]=[];
+
+localStream.getTracks().forEach(track=>{
+pc.addTrack(track,localStream);
+});
+
+pc.onicecandidate=async event=>{
+if(!event.candidate)return;
+try{
+await sendSignal(remoteUid,remoteSessions[remoteUid],
+"candidate",event.candidate.toJSON());
+}catch(e){console.error(e);}
+};
+
+pc.ontrack=event=>{
+let audio=document.getElementById("audio_"+remoteUid);
+if(!audio){
+audio=document.createElement("audio");
+audio.id="audio_"+remoteUid;
+audio.autoplay=true;
+audio.playsInline=true;
+document.body.appendChild(audio);
+}
+audio.srcObject=event.streams[0];
+audio.play().catch(()=>{});
+};
+
+pc.onconnectionstatechange=()=>{
+document.getElementById("voiceStatus").textContent=
+"حالة الاتصال: "+pc.connectionState;
+};
+
+return pc;
+}
+
+async function flushIce(uid){
+const pc=peers[uid];
+if(!pc||!pc.remoteDescription)return;
+for(const candidate of pendingIce[uid]||[]){
+try{await pc.addIceCandidate(new RTCIceCandidate(candidate));}
+catch(e){console.error(e);}
+}
+pendingIce[uid]=[];
+}
+
+async function processSignal(doc){
+if(processedSignals[doc.id])return;
+processedSignals[doc.id]=true;
+const s=doc.data();
+
+if(s.toSession!==mySession)return;
+if(s.from===currentUser.uid)return;
+
+const remoteSession=remoteSessions[s.from];
+if(!remoteSession||remoteSession!==s.fromSession)return;
+
+try{
+const pc=createPeer(s.from,s.fromSession);
+
+if(s.type==="offer"){
+await pc.setRemoteDescription(new RTCSessionDescription(s.data));
+await flushIce(s.from);
+const answer=await pc.createAnswer();
+await pc.setLocalDescription(answer);
+await sendSignal(s.from,s.fromSession,"answer",{
+type:answer.type,sdp:answer.sdp
+});
+}
+else if(s.type==="answer"){
+if(!pc.currentRemoteDescription){
+await pc.setRemoteDescription(new RTCSessionDescription(s.data));
+await flushIce(s.from);
+}
+}
+else if(s.type==="candidate"){
+if(pc.remoteDescription){
+await pc.addIceCandidate(new RTCIceCandidate(s.data));
+}else{
+pendingIce[s.from].push(s.data);
+}
+}
+await doc.ref.delete();
+}catch(e){
+console.error("Signal error",e);
+document.getElementById("voiceStatus").textContent=
+"مشكلة في الاتصال: "+e.message;
+}
+}
+
+async function startVoice(){
+if(!currentUser||!currentRoom)return;
+
+const status=document.getElementById("voiceStatus");
+status.textContent="نطلب إذن الميكروفون...";
+
+try{
+localStream=await navigator.mediaDevices.getUserMedia({
+audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},
+video:false
+});
+}catch(e){
+status.textContent="لم نستطع تشغيل الميكروفون: "+e.message;
+return;
+}
+
+mySession=Date.now().toString()+"_"+Math.random().toString(36).slice(2);
+const members=db.collection("voiceRooms").doc(currentRoom)
+.collection("members");
+
+try{
+await members.doc(currentUser.uid).set({
+uid:currentUser.uid,
+name:profile.displayName||currentUser.email||"عضو",
+sessionId:mySession,
+joinedAt:firebase.firestore.FieldValue.serverTimestamp(),
+lastSeen:firebase.firestore.FieldValue.serverTimestamp()
+});
+
+memberUnsubscribe=members.onSnapshot(async snapshot=>{
+const active={};
+snapshot.forEach(d=>{
+if(d.id!==currentUser.uid){
+const m=d.data();
+if(m.sessionId)active[d.id]=m;
+}
+});
+
+const ids=Object.keys(active);
+document.getElementById("membersList").innerHTML=
+"<div class='member'>🎙️ أنت داخل الغرفة</div>"+
+ids.map(uid=>"<div class='member'>👤 "+
+escapeHtml(active[uid].name||"عضو")+"</div>").join("");
+
+if(ids.length>5){
+status.textContent="الغرفة ممتلئة في النسخة التجريبية (الحد 6 أعضاء).";
+}
+
+for(const uid of Object.keys(peers)){
+if(!active[uid]){
+peers[uid].close();
+delete peers[uid];
+delete remoteSessions[uid];
+delete pendingIce[uid];
+delete offered[uid];
+const audio=document.getElementById("audio_"+uid);
+if(audio)audio.remove();
+}
+}
+
+for(const uid of ids){
+const m=active[uid];
+if(remoteSessions[uid]!==m.sessionId){
+if(peers[uid])peers[uid].close();
+delete peers[uid];
+delete offered[uid];
+}
+remoteSessions[uid]=m.sessionId;
+createPeer(uid,m.sessionId);
+
+if(currentUser.uid<uid&&!offered[uid]){
+offered[uid]=true;
+try{
+const pc=peers[uid];
+const offer=await pc.createOffer();
+await pc.setLocalDescription(offer);
+await sendSignal(uid,m.sessionId,"offer",{
+type:offer.type,sdp:offer.sdp
+});
+}catch(e){
+status.textContent="تعذر بدء الاتصال: "+e.message;
+}
+}
+}
+});
+
+signalUnsubscribe=signalCollection()
+.where("to","==",currentUser.uid)
+.onSnapshot(snapshot=>{
+snapshot.docChanges().forEach(change=>{
+if(change.type==="added"){
+processSignal(change.doc);
+}
+});
+});
+
+heartbeat=setInterval(()=>{
+members.doc(currentUser.uid).update({
+lastSeen:firebase.firestore.FieldValue.serverTimestamp()
+}).catch(console.error);
+},20000);
+
+status.textContent="الميكروفون يعمل. بانتظار الأعضاء...";
+}catch(e){
+status.textContent="خطأ في بدء البث: "+e.message;
+await leaveVoice();
+}
+}
+
+function escapeHtml(value){
+return String(value).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[c]);
+}
+
+async function toggleMic(){
+if(!localStream)return;
+const track=localStream.getAudioTracks()[0];
+if(!track)return;
+track.enabled=!track.enabled;
+document.getElementById("micButton").textContent=
+track.enabled?"إيقاف الميكروفون":"تشغيل الميكروفون";
+}
+
+async function leaveVoice(){
+if(heartbeat){clearInterval(heartbeat);heartbeat=null;}
+if(memberUnsubscribe){memberUnsubscribe();memberUnsubscribe=null;}
+if(signalUnsubscribe){signalUnsubscribe();signalUnsubscribe=null;}
+
+Object.values(peers).forEach(pc=>pc.close());
+Object.keys(peers).forEach(uid=>{
+const audio=document.getElementById("audio_"+uid);
+if(audio)audio.remove();
+});
+
+peers={};
+remoteSessions={};
+offered={};
+pendingIce={};
+processedSignals={};
+
+if(localStream){
+localStream.getTracks().forEach(track=>track.stop());
+localStream=null;
+}
+
+if(currentUser&&currentRoom){
+try{
+await db.collection("voiceRooms").doc(currentRoom)
+.collection("members").doc(currentUser.uid).delete();
+}catch(e){console.error(e);}
+}
+
+mySession=null;
+document.getElementById("voicePanel").style.display="none";
+document.getElementById("roomsPanel").style.display="block";
+document.getElementById("voiceStatus").textContent="تم مغادرة البث";
+}
+
+async function logout(){
+await leaveVoice();
 closeRoom();
 auth.signOut();
 }
@@ -294,20 +568,33 @@ auth.onAuthStateChanged(async user=>{
 currentUser=user;
 document.getElementById("auth").style.display=user?"none":"block";
 document.getElementById("app").style.display=user?"block":"none";
-if(!user){
-closeRoom();
-return;
-}
+
+if(!user)return;
+
 document.getElementById("userEmail").textContent=user.email||"";
+
 try{
-profileData=await saveUserProfile(user);
-document.getElementById("displayName").value=profileData.displayName||"";
-document.getElementById("profilePhoto").src=profileData.photo||"https://placehold.co/100x100/171717/e8bd59?text=W";
-document.getElementById("coinBalance").textContent=profileData.coins??500;
+profile=await saveUserProfile(user);
+document.getElementById("displayName").value=profile.displayName||"";
+document.getElementById("profilePhoto").src=profile.photo||
+"https://placehold.co/100x100/171717/e8bd59?text=W";
+document.getElementById("coinBalance").textContent=profile.coins??500;
 }catch(e){
-alert("تعذر تحميل الملف الشخصي: "+e.message);
+alert("تعذر تحميل بيانات الحساب: "+e.message);
 }
 });
+
+const oldOpenRoom=openRoom;
+openRoom=async function(id,title){
+await leaveVoice();
+await oldOpenRoom(id,title);
+document.getElementById("voicePanel").style.display="block";
+document.getElementById("voiceStatus").textContent="اضغط بدء البث لتشغيل الميكروفون";
+const oldButton=document.getElementById("micButton");
+oldButton.textContent="بدء البث الصوتي";
+oldButton.onclick=startVoice;
+};
+
 </script>
 </body>
 </html>

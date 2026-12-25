@@ -1,34 +1,33 @@
 
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WISAL LIVE | وصال لايف</title>
-
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090909;color:#fff;font-family:Arial,sans-serif}
-header{padding:22px;text-align:center;background:#17130b;border-bottom:1px solid #c99b36}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:22px;background:#17130b;border-bottom:1px solid #c99b36}
 .logo{font-size:30px;font-weight:bold;color:#e8bd59}
 header p{color:#bbb}
 main{max-width:480px;margin:25px auto;padding:15px}
 .panel{background:#171717;border:1px solid #806329;border-radius:16px;padding:20px;margin-bottom:18px}
-h2{color:#e8bd59;text-align:center}
-input,button{width:100%;padding:14px;margin:7px 0;border-radius:9px;font-size:16px}
+h2{text-align:center;color:#e8bd59}
+input,button{width:100%;padding:13px;margin:7px 0;border-radius:9px;font-size:16px}
 input{background:#090909;border:1px solid #555;color:white}
-button{background:linear-gradient(90deg,#a87820,#f2d17a);border:0;font-weight:bold;color:#17100a;cursor:pointer}
+button{background:linear-gradient(90deg,#a87820,#f2d17a);border:0;font-weight:bold;color:#17100a}
 button.secondary{background:#292929;color:white;border:1px solid #806329}
 .room{padding:16px;background:#242020;border-radius:12px;margin:10px 0;border:1px solid #51401e}
-.room button{width:auto;padding:9px 18px}
-small{color:#aaa}
 #app{display:none}
 #message{text-align:center;color:#e8bd59;min-height:22px}
+#profilePhoto{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #e8bd59;display:block;margin:10px auto}
 footer{text-align:center;color:#777;padding:25px}
 </style>
 </head>
-
 <body>
+
 <header>
 <div class="logo">👑 WISAL LIVE</div>
 <p>وِصال لايف | مجتمعك.. صوتك.. عالمك</p>
@@ -46,7 +45,16 @@ footer{text-align:center;color:#777;padding:25px}
 
 <section id="app">
 <div class="panel">
-<h2>مرحباً بك 👑</h2>
+<h2>ملفي الشخصي 👑</h2>
+<img id="profilePhoto" alt="الصورة الشخصية"
+src="https://placehold.co/110x110/171717/e8bd59?text=W">
+
+<input id="displayName" maxlength="30" placeholder="اكتب اسمك">
+<label>اختر صورتك الشخصية</label>
+<input id="photoFile" type="file" accept="image/*">
+<button onclick="saveProfile()">حفظ الملف الشخصي</button>
+<p id="profileMessage" style="text-align:center;color:#e8bd59"></p>
+<hr style="border-color:#51401e">
 <p id="userEmail"></p>
 <p>رصيدك: <b id="coinBalance" style="color:#e8bd59">500</b> عملة</p>
 <small>الرصيد تجريبي وغير قابل للسحب حالياً.</small>
@@ -55,13 +63,11 @@ footer{text-align:center;color:#777;padding:25px}
 
 <div class="panel">
 <h2>غرف وِصال لايف</h2>
-
 <div class="room">
 <b>🎙️ سهرة الأصدقاء</b>
 <p>غرفة اجتماعية</p>
 <button onclick="alert('البث الصوتي غير مفعّل حالياً')">دخول الغرفة</button>
 </div>
-
 <div class="room">
 <b>🎵 نغمات وذكريات</b>
 <p>غرفة الموسيقى</p>
@@ -89,9 +95,11 @@ measurementId: "G-HDC7LL1LTG"
 };
 
 firebase.initializeApp(firebaseConfig);
-
 const auth = firebase.auth();
 const db = firebase.firestore();
+
+let currentUser = null;
+let photoData = "";
 
 function showMessage(text){
 document.getElementById("message").textContent = text;
@@ -107,14 +115,9 @@ return;
 }
 
 showMessage("جارٍ إنشاء الحساب...");
-
 auth.createUserWithEmailAndPassword(email,password)
-.then(()=>{
-showMessage("تم إنشاء الحساب بنجاح");
-})
-.catch(error=>{
-showMessage(error.message);
-});
+.then(()=>showMessage("تم إنشاء الحساب"))
+.catch(error=>showMessage(error.message));
 }
 
 function login(){
@@ -122,42 +125,109 @@ const email = document.getElementById("email").value.trim();
 const password = document.getElementById("password").value;
 
 if(!email || !password){
-showMessage("أدخل البريد الإلكتروني وكلمة المرور");
+showMessage("أدخل البريد وكلمة المرور");
 return;
 }
 
 showMessage("جارٍ تسجيل الدخول...");
-
 auth.signInWithEmailAndPassword(email,password)
-.then(()=>{
-showMessage("تم تسجيل الدخول");
-})
-.catch(error=>{
-showMessage(error.message);
-});
+.then(()=>showMessage("تم تسجيل الدخول"))
+.catch(error=>showMessage(error.message));
 }
 
 async function saveUserProfile(user){
-const userRef = db.collection("users").doc(user.uid);
-const userDoc = await userRef.get();
+const ref = db.collection("users").doc(user.uid);
+const doc = await ref.get();
 
-if(!userDoc.exists){
-await userRef.set({
-uid: user.uid,
-email: user.email || "",
-coins: 500,
-createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-lastLoginAt: firebase.firestore.FieldValue.serverTimestamp()
+if(!doc.exists){
+await ref.set({
+uid:user.uid,
+email:user.email || "",
+displayName:user.email ? user.email.split("@")[0] : "عضو وِصال",
+photo:"",
+coins:500,
+createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+lastLoginAt:firebase.firestore.FieldValue.serverTimestamp()
 });
 }else{
-await userRef.set({
-email: user.email || "",
-lastLoginAt: firebase.firestore.FieldValue.serverTimestamp()
+await ref.set({
+email:user.email || "",
+lastLoginAt:firebase.firestore.FieldValue.serverTimestamp()
 },{merge:true});
 }
 
-const savedDoc = await userRef.get();
-return savedDoc.data();
+const saved = await ref.get();
+return saved.data();
+}
+
+document.getElementById("photoFile").addEventListener("change",function(){
+const file = this.files[0];
+if(!file) return;
+
+if(!file.type.startsWith("image/")){
+alert("اختر ملف صورة صحيحاً");
+this.value="";
+return;
+}
+
+const reader = new FileReader();
+
+reader.onload = function(event){
+const img = new Image();
+
+img.onload = function(){
+const canvas = document.createElement("canvas");
+const max = 256;
+const scale = Math.min(1,max/Math.max(img.width,img.height));
+
+canvas.width = Math.round(img.width*scale);
+canvas.height = Math.round(img.height*scale);
+
+const ctx = canvas.getContext("2d");
+ctx.drawImage(img,0,0,canvas.width,canvas.height);
+
+photoData = canvas.toDataURL("image/jpeg",0.65);
+document.getElementById("profilePhoto").src = photoData;
+};
+
+img.src = event.target.result;
+};
+
+reader.readAsDataURL(file);
+});
+
+async function saveProfile(){
+if(!currentUser) return;
+
+const name = document.getElementById("displayName").value.trim();
+const status = document.getElementById("profileMessage");
+
+if(name.length < 2){
+status.textContent = "اكتب اسماً من حرفين على الأقل";
+return;
+}
+
+status.textContent = "جارٍ حفظ بياناتك...";
+
+try{
+const data = {
+displayName:name,
+updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+};
+
+if(photoData){
+data.photo = photoData;
+}
+
+await db.collection("users").doc(currentUser.uid).set(data,{merge:true});
+
+photoData = "";
+status.textContent = "تم حفظ الاسم والصورة بنجاح 👑";
+
+}catch(error){
+console.error(error);
+status.textContent = "تعذر الحفظ: " + error.message;
+}
 }
 
 function logout(){
@@ -165,31 +235,33 @@ auth.signOut();
 }
 
 auth.onAuthStateChanged(async user=>{
-const authSection = document.getElementById("auth");
-const appSection = document.getElementById("app");
+currentUser = user;
 
-authSection.style.display = user ? "none" : "block";
-appSection.style.display = user ? "block" : "none";
+document.getElementById("auth").style.display = user ? "none" : "block";
+document.getElementById("app").style.display = user ? "block" : "none";
 
 if(!user) return;
 
-document.getElementById("userEmail").textContent =
-user.email || "عضو وِصال لايف";
+document.getElementById("userEmail").textContent = user.email || "";
 
 try{
 const profile = await saveUserProfile(user);
+
+document.getElementById("displayName").value =
+profile.displayName || "";
+
+document.getElementById("profilePhoto").src =
+profile.photo || "https://placehold.co/110x110/171717/e8bd59?text=W";
 
 document.getElementById("coinBalance").textContent =
 profile.coins ?? 500;
 
 }catch(error){
-console.error("Firestore error:",error);
-
-alert("تعذر حفظ بيانات العضوية: " + error.message);
+console.error(error);
+alert("تعذر تحميل بيانات العضوية: " + error.message);
 }
 });
 </script>
-
 </body>
 </html>
 

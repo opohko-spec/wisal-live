@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -9,21 +8,28 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:22px;background:#17130b;border-bottom:1px solid #c99b36}
-.logo{font-size:30px;font-weight:bold;color:#e8bd59}
+header{text-align:center;padding:20px;background:#17130b;border-bottom:1px solid #c99b36}
+.logo{font-size:29px;font-weight:bold;color:#e8bd59}
 header p{color:#bbb}
-main{max-width:480px;margin:25px auto;padding:15px}
-.panel{background:#171717;border:1px solid #806329;border-radius:16px;padding:20px;margin-bottom:18px}
+main{max-width:520px;margin:20px auto;padding:12px}
+.panel{background:#171717;border:1px solid #806329;border-radius:16px;padding:17px;margin-bottom:16px}
 h2{text-align:center;color:#e8bd59}
-input,button{width:100%;padding:13px;margin:7px 0;border-radius:9px;font-size:16px}
+input,button{width:100%;padding:13px;margin:6px 0;border-radius:9px;font-size:16px}
 input{background:#090909;border:1px solid #555;color:white}
-button{background:linear-gradient(90deg,#a87820,#f2d17a);border:0;font-weight:bold;color:#17100a}
-button.secondary{background:#292929;color:white;border:1px solid #806329}
-.room{padding:16px;background:#242020;border-radius:12px;margin:10px 0;border:1px solid #51401e}
+button{background:linear-gradient(90deg,#a87820,#f2d17a);border:0;font-weight:bold;color:#17100a;cursor:pointer}
+.secondary{background:#292929;color:white;border:1px solid #806329}
+.room{padding:14px;background:#242020;border-radius:12px;margin:10px 0;border:1px solid #51401e}
 #app{display:none}
-#message{text-align:center;color:#e8bd59;min-height:22px}
-#profilePhoto{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #e8bd59;display:block;margin:10px auto}
-footer{text-align:center;color:#777;padding:25px}
+#message{text-align:center;color:#e8bd59}
+#profilePhoto{width:100px;height:100px;border-radius:50%;object-fit:cover;border:3px solid #e8bd59;display:block;margin:10px auto}
+#chatPanel{display:none}
+#messages{height:300px;overflow-y:auto;background:#090909;border:1px solid #51401e;border-radius:12px;padding:10px}
+.msg{background:#242020;border-radius:10px;padding:9px;margin:8px 0;overflow-wrap:anywhere}
+.msg b{color:#e8bd59}
+.msg small{color:#888;display:block;margin-top:5px}
+#chatInput{width:72%;display:inline-block}
+#sendBtn{width:25%;display:inline-block}
+footer{text-align:center;color:#777;padding:20px}
 </style>
 </head>
 <body>
@@ -46,33 +52,40 @@ footer{text-align:center;color:#777;padding:25px}
 <section id="app">
 <div class="panel">
 <h2>ملفي الشخصي 👑</h2>
-<img id="profilePhoto" alt="الصورة الشخصية"
-src="https://placehold.co/110x110/171717/e8bd59?text=W">
-
-<input id="displayName" maxlength="30" placeholder="اكتب اسمك">
-<label>اختر صورتك الشخصية</label>
+<img id="profilePhoto" alt="الصورة الشخصية" src="https://placehold.co/100x100/171717/e8bd59?text=W">
+<input id="displayName" maxlength="30" placeholder="اسمك في وِصال">
 <input id="photoFile" type="file" accept="image/*">
 <button onclick="saveProfile()">حفظ الملف الشخصي</button>
 <p id="profileMessage" style="text-align:center;color:#e8bd59"></p>
-<hr style="border-color:#51401e">
 <p id="userEmail"></p>
 <p>رصيدك: <b id="coinBalance" style="color:#e8bd59">500</b> عملة</p>
-<small>الرصيد تجريبي وغير قابل للسحب حالياً.</small>
+<small>الرصيد تجريبي وغير قابل للسحب.</small>
 <button class="secondary" onclick="logout()">تسجيل الخروج</button>
 </div>
 
-<div class="panel">
-<h2>غرف وِصال لايف</h2>
+<div class="panel" id="roomsPanel">
+<h2>غرف وِصال لايف 🎙️</h2>
 <div class="room">
 <b>🎙️ سهرة الأصدقاء</b>
 <p>غرفة اجتماعية</p>
-<button onclick="alert('البث الصوتي غير مفعّل حالياً')">دخول الغرفة</button>
+<button onclick="openRoom('friends','سهرة الأصدقاء')">دخول الغرفة</button>
 </div>
 <div class="room">
 <b>🎵 نغمات وذكريات</b>
 <p>غرفة الموسيقى</p>
-<button onclick="alert('البث الصوتي غير مفعّل حالياً')">دخول الغرفة</button>
+<button onclick="openRoom('music','نغمات وذكريات')">دخول الغرفة</button>
 </div>
+</div>
+
+<div class="panel" id="chatPanel">
+<h2 id="roomTitle">الدردشة</h2>
+<div id="messages">
+<p style="text-align:center;color:#888">جارٍ تحميل الرسائل...</p>
+</div>
+<input id="chatInput" maxlength="1000" placeholder="اكتب رسالتك...">
+<button id="sendBtn" onclick="sendMessage()">إرسال</button>
+<button class="secondary" onclick="closeRoom()">العودة إلى الغرف</button>
+<p id="chatStatus" style="color:#e8bd59;text-align:center"></p>
 </div>
 </section>
 </main>
@@ -85,183 +98,216 @@ src="https://placehold.co/110x110/171717/e8bd59?text=W">
 
 <script>
 const firebaseConfig = {
-apiKey: "AIzaSyBUilG1GIy2-4iSk7J5DkDMCW1HLoB8Us8",
-authDomain: "wisal-live-9b8aa.firebaseapp.com",
-projectId: "wisal-live-9b8aa",
-storageBucket: "wisal-live-9b8aa.firebasestorage.app",
-messagingSenderId: "395824711549",
-appId: "1:395824711549:web:939782bb86ebe560f5ee14",
-measurementId: "G-HDC7LL1LTG"
+apiKey:"AIzaSyBUilG1GIy2-4iSk7J5DkDMCW1HLoB8Us8",
+authDomain:"wisal-live-9b8aa.firebaseapp.com",
+projectId:"wisal-live-9b8aa",
+storageBucket:"wisal-live-9b8aa.firebasestorage.app",
+messagingSenderId:"395824711549",
+appId:"1:395824711549:web:939782bb86ebe560f5ee14",
+measurementId:"G-HDC7LL1LTG"
 };
 
 firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.firestore();
+const auth=firebase.auth();
+const db=firebase.firestore();
 
-let currentUser = null;
-let photoData = "";
-
-function showMessage(text){
-document.getElementById("message").textContent = text;
-}
+let currentUser=null;
+let photoData="";
+let currentRoom=null;
+let unsubscribeMessages=null;
+let profileData={};
 
 function signup(){
-const email = document.getElementById("email").value.trim();
-const password = document.getElementById("password").value;
-
-if(!email || password.length < 6){
-showMessage("أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل");
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+if(!email||password.length<6){
+document.getElementById("message").textContent="أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل";
 return;
 }
-
-showMessage("جارٍ إنشاء الحساب...");
 auth.createUserWithEmailAndPassword(email,password)
-.then(()=>showMessage("تم إنشاء الحساب"))
-.catch(error=>showMessage(error.message));
+.then(()=>document.getElementById("message").textContent="تم إنشاء الحساب")
+.catch(e=>document.getElementById("message").textContent=e.message);
 }
 
 function login(){
-const email = document.getElementById("email").value.trim();
-const password = document.getElementById("password").value;
-
-if(!email || !password){
-showMessage("أدخل البريد وكلمة المرور");
-return;
-}
-
-showMessage("جارٍ تسجيل الدخول...");
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
 auth.signInWithEmailAndPassword(email,password)
-.then(()=>showMessage("تم تسجيل الدخول"))
-.catch(error=>showMessage(error.message));
+.catch(e=>document.getElementById("message").textContent=e.message);
 }
 
 async function saveUserProfile(user){
-const ref = db.collection("users").doc(user.uid);
-const doc = await ref.get();
-
+const ref=db.collection("users").doc(user.uid);
+const doc=await ref.get();
 if(!doc.exists){
 await ref.set({
 uid:user.uid,
-email:user.email || "",
-displayName:user.email ? user.email.split("@")[0] : "عضو وِصال",
+email:user.email||"",
+displayName:user.email?user.email.split("@")[0]:"عضو وِصال",
 photo:"",
 coins:500,
-createdAt:firebase.firestore.FieldValue.serverTimestamp(),
-lastLoginAt:firebase.firestore.FieldValue.serverTimestamp()
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
 });
-}else{
+}
 await ref.set({
-email:user.email || "",
+email:user.email||"",
 lastLoginAt:firebase.firestore.FieldValue.serverTimestamp()
 },{merge:true});
-}
-
-const saved = await ref.get();
-return saved.data();
+const result=await ref.get();
+return result.data();
 }
 
 document.getElementById("photoFile").addEventListener("change",function(){
-const file = this.files[0];
-if(!file) return;
-
+const file=this.files[0];
+if(!file)return;
 if(!file.type.startsWith("image/")){
-alert("اختر ملف صورة صحيحاً");
+alert("اختر صورة صحيحة");
 this.value="";
 return;
 }
-
-const reader = new FileReader();
-
-reader.onload = function(event){
-const img = new Image();
-
-img.onload = function(){
-const canvas = document.createElement("canvas");
-const max = 256;
-const scale = Math.min(1,max/Math.max(img.width,img.height));
-
-canvas.width = Math.round(img.width*scale);
-canvas.height = Math.round(img.height*scale);
-
-const ctx = canvas.getContext("2d");
-ctx.drawImage(img,0,0,canvas.width,canvas.height);
-
-photoData = canvas.toDataURL("image/jpeg",0.65);
-document.getElementById("profilePhoto").src = photoData;
+if(file.size>5*1024*1024){
+alert("اختر صورة حجمها أقل من 5 ميغابايت");
+this.value="";
+return;
+}
+const reader=new FileReader();
+reader.onload=e=>{
+const img=new Image();
+img.onload=()=>{
+const canvas=document.createElement("canvas");
+const scale=Math.min(1,256/Math.max(img.width,img.height));
+canvas.width=Math.round(img.width*scale);
+canvas.height=Math.round(img.height*scale);
+canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+photoData=canvas.toDataURL("image/jpeg",0.65);
+document.getElementById("profilePhoto").src=photoData;
 };
-
-img.src = event.target.result;
+img.src=e.target.result;
 };
-
 reader.readAsDataURL(file);
 });
 
 async function saveProfile(){
-if(!currentUser) return;
-
-const name = document.getElementById("displayName").value.trim();
-const status = document.getElementById("profileMessage");
-
-if(name.length < 2){
-status.textContent = "اكتب اسماً من حرفين على الأقل";
+if(!currentUser)return;
+const name=document.getElementById("displayName").value.trim();
+const status=document.getElementById("profileMessage");
+if(name.length<2){
+status.textContent="اكتب اسماً من حرفين على الأقل";
 return;
 }
-
-status.textContent = "جارٍ حفظ بياناتك...";
-
+status.textContent="جارٍ الحفظ...";
 try{
-const data = {
+const data={
 displayName:name,
 updatedAt:firebase.firestore.FieldValue.serverTimestamp()
 };
-
-if(photoData){
-data.photo = photoData;
-}
-
+if(photoData)data.photo=photoData;
 await db.collection("users").doc(currentUser.uid).set(data,{merge:true});
-
-photoData = "";
-status.textContent = "تم حفظ الاسم والصورة بنجاح 👑";
-
-}catch(error){
-console.error(error);
-status.textContent = "تعذر الحفظ: " + error.message;
+photoData="";
+profileData={...profileData,...data};
+status.textContent="تم حفظ الملف الشخصي بنجاح 👑";
+}catch(e){
+status.textContent="خطأ في الحفظ: "+e.message;
 }
+}
+
+async function openRoom(roomId,title){
+if(!currentUser)return;
+closeRoom(false);
+currentRoom=roomId;
+document.getElementById("roomsPanel").style.display="none";
+document.getElementById("chatPanel").style.display="block";
+document.getElementById("roomTitle").textContent="🎙️ "+title;
+document.getElementById("messages").innerHTML="<p style='text-align:center'>جارٍ تحميل الرسائل...</p>";
+
+unsubscribeMessages=db.collection("rooms").doc(roomId)
+.collection("messages")
+.orderBy("createdAt","asc")
+.limitToLast(100)
+.onSnapshot(snapshot=>{
+const box=document.getElementById("messages");
+box.innerHTML="";
+snapshot.forEach(doc=>{
+const m=doc.data();
+const item=document.createElement("div");
+item.className="msg";
+const name=document.createElement("b");
+name.textContent=m.senderName||"عضو";
+const text=document.createElement("div");
+text.textContent=m.text||"";
+const time=document.createElement("small");
+time.textContent=m.createdAt&&m.createdAt.toDate?
+m.createdAt.toDate().toLocaleTimeString("ar",{hour:"2-digit",minute:"2-digit"}):"";
+item.append(name,text,time);
+box.appendChild(item);
+});
+box.scrollTop=box.scrollHeight;
+},error=>{
+document.getElementById("chatStatus").textContent="تعذر تحميل الرسائل: "+error.message;
+});
+}
+
+async function sendMessage(){
+if(!currentUser||!currentRoom)return;
+const input=document.getElementById("chatInput");
+const text=input.value.trim();
+if(!text)return;
+const button=document.getElementById("sendBtn");
+button.disabled=true;
+try{
+const profile=(await db.collection("users").doc(currentUser.uid).get()).data()||{};
+await db.collection("rooms").doc(currentRoom)
+.collection("messages").add({
+text:text,
+senderUid:currentUser.uid,
+senderName:profile.displayName||currentUser.email||"عضو",
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+input.value="";
+document.getElementById("chatStatus").textContent="";
+}catch(e){
+document.getElementById("chatStatus").textContent="تعذر إرسال الرسالة: "+e.message;
+}
+button.disabled=false;
+}
+
+document.getElementById("chatInput").addEventListener("keydown",e=>{
+if(e.key==="Enter")sendMessage();
+});
+
+function closeRoom(showRooms=true){
+if(unsubscribeMessages){
+unsubscribeMessages();
+unsubscribeMessages=null;
+}
+currentRoom=null;
+document.getElementById("chatPanel").style.display="none";
+if(showRooms)document.getElementById("roomsPanel").style.display="block";
 }
 
 function logout(){
+closeRoom();
 auth.signOut();
 }
 
 auth.onAuthStateChanged(async user=>{
-currentUser = user;
-
-document.getElementById("auth").style.display = user ? "none" : "block";
-document.getElementById("app").style.display = user ? "block" : "none";
-
-if(!user) return;
-
-document.getElementById("userEmail").textContent = user.email || "";
-
+currentUser=user;
+document.getElementById("auth").style.display=user?"none":"block";
+document.getElementById("app").style.display=user?"block":"none";
+if(!user){
+closeRoom();
+return;
+}
+document.getElementById("userEmail").textContent=user.email||"";
 try{
-const profile = await saveUserProfile(user);
-
-document.getElementById("displayName").value =
-profile.displayName || "";
-
-document.getElementById("profilePhoto").src =
-profile.photo || "https://placehold.co/110x110/171717/e8bd59?text=W";
-
-document.getElementById("coinBalance").textContent =
-profile.coins ?? 500;
-
-}catch(error){
-console.error(error);
-alert("تعذر تحميل بيانات العضوية: " + error.message);
+profileData=await saveUserProfile(user);
+document.getElementById("displayName").value=profileData.displayName||"";
+document.getElementById("profilePhoto").src=profileData.photo||"https://placehold.co/100x100/171717/e8bd59?text=W";
+document.getElementById("coinBalance").textContent=profileData.coins??500;
+}catch(e){
+alert("تعذر تحميل الملف الشخصي: "+e.message);
 }
 });
 </script>
 </body>
 </html>
-

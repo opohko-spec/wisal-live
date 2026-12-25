@@ -1,4 +1,3 @@
-
 'use strict';
 
 const express = require('express');
@@ -31,19 +30,26 @@ if (
 }
 
 let serviceAccount;
-
 try {
-  serviceAccount = JSON.parse(
-    process.env.FIREBASE_SERVICE_ACCOUNT_JSON
-  );
+  serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
 } catch (error) {
   console.error('Invalid Firebase service account JSON.');
   process.exit(1);
 }
 
-admin.initializeApp({
-  credential: admin.credential.cert(serviceAccount)
-});
+if (!admin.apps.length) {
+  admin.initializeApp({
+    credential: admin.credential.cert(serviceAccount)
+  });
+}
+
+const db = admin.firestore();
+
+const GIFT_CATALOG = {
+  rose:  { name: 'وردة',  cost: 50,   xp: 10 },
+  crown: { name: 'تاج',   cost: 250,  xp: 50 },
+  car:   { name: 'سيارة', cost: 1000, xp: 200 }
+};
 
 app.use(cors({
   origin(origin, callback) {
@@ -61,9 +67,7 @@ function requireAuth(req, res, next) {
   const match = header.match(/^Bearer\s+(.+)$/i);
 
   if (!match) {
-    return res.status(401).json({
-      error: 'Authorization token required'
-    });
+    return res.status(401).json({ error: 'Authorization token required' });
   }
 
   admin.auth().verifyIdToken(match[1])
@@ -72,225 +76,250 @@ function requireAuth(req, res, next) {
       next();
     })
     .catch(() => {
-      res.status(401).json({
-        error: 'Invalid or expired login token'
-      });
+      res.status(401).json({ error: 'Invalid or expired login token' });
     });
 }
 
 function requireOwner(req, res, next) {
   if (!req.user || req.user.uid !== OWNER_UID) {
-    return res.status(403).json({
-      error: 'Owner access only'
-    });
+    return res.status(403).json({ error: 'Owner access only' });
   }
   next();
 }
 
-/* فحص الخادم */
 app.get('/health', (req, res) => {
-  res.json({
-    ok: true,
-    service: 'WISAL LIVE API'
-  });
+  res.json({ ok: true, service: 'WISAL LIVE API' });
 });
 
-/* بيانات العضو */
-app.get('/api/me', requireAuth, (req, res) => {
+app.get('/api/me', requireAuth, async (req, res) => {
   const isOwner = req.user.uid === OWNER_UID;
+  const snap = await db.collection('users').doc(req.user.uid).get();
+  const data = snap.exists ? snap.data() : {};
 
   res.json({
     uid: req.user.uid,
+    numericId: data.numericId || '',
+    coins: Number(data.coins ?? 0),
     isOwner,
     role: isOwner ? 'owner' : 'member',
-    level: isOwner ? 50 : Number(req.user.level) || 1
+    level: isOwner ? 50 : Number(data.level) || 1
   });
 });
 
-/* تفعيل المالك */
-app.post(
-  '/api/owner/activate',
-  requireAuth,
-  requireOwner,
-  async (req, res) => {
-    try {
-      const userRecord = await admin.auth().getUser(OWNER_UID);
-      const existing = userRecord.customClaims || {};
+app.post('/api/owner/activate', requireAuth, requireOwner, async (req, res) => {
+  try {
+    const userRecord = await admin.auth().getUser(OWNER_UID);
+    const existing = userRecord.customClaims || {};
 
-      await admin.auth().setCustomUserClaims(OWNER_UID, {
-        ...existing,
-        role: 'owner',
-        isOwner: true,
-        level: 50
-      });
+    await admin.auth().setCustomUserClaims(OWNER_UID, {
+      ...existing,
+      role: 'owner',
+      isOwner: true,
+      level: 50
+    });
 
-      res.json({
-        ok: true,
-        message: 'Owner permissions assigned.'
-      });
-    } catch (error) {
-      console.error('Owner activation failed:', error.message);
-      res.status(500).json({
-        error: 'Could not activate owner permissions'
-      });
-    }
+    await db.collection('users').doc(OWNER_UID).set(
+      { level: 50 },
+      { merge: true }
+    );
+
+    res.json({ ok: true, message: 'Owner permissions assigned.' });
+  } catch (error) {
+    console.error('Owner activation failed:', error.message);
+    res.status(500).json({ error: 'Could not activate owner permissions' });
   }
-);
+});
 
-/* إصدار تذكرة دخول الغرفة الصوتية */
-app.post(
-  '/api/livekit/token',
-  requireAuth,
-  async (req, res) => {
-    try {
-      const roomName = String(
-        req.body?.roomName || ''
-      ).trim();
+app.post('/api/livekit/token', requireAuth, async (req, res) => {
+  try {
+    const roomName = String(req.body?.roomName || '').trim();
+    if (!roomName || roomName.length > 80 || !/^[a-zA-Z0-9_-]+$/.test(roomName)) {
+      return res.status(400).json({ error: 'Invalid room name' });
+    }
 
-      if (
-        !roomName ||
-        roomName.length > 80 ||
-        !/^[a-zA-Z0-9_-]+$/.test(roomName)
-      ) {
-        return res.status(400).json({
-          error: 'Invalid room name'
-        });
+    const user = await admin.auth().getUser(req.user.uid);
+    if (user.disabled) {
+      return res.status(403).json({ error: 'Account disabled' });
+    }
+
+    const isOwner = req.user.uid === OWNER_UID;
+    const token = new AccessToken(LIVEKIT_API_KEY, LIVEKIT_API_SECRET, {
+      identity: req.user.uid,
+      name: user.displayName || user.email || 'WISAL Member',
+      ttl: '10m'
+    });
+
+    token.addGrant({
+      roomJoin: true,
+      room: roomName,
+      canPublish: true,
+      canSubscribe: true,
+      canPublishData: true
+    });
+
+    const jwt = await token.toJwt();
+    res.json({ ok: true, token: jwt, serverUrl: LIVEKIT_URL, roomName, isOwner });
+  } catch (error) {
+    console.error('LiveKit token failed:', error.message);
+    res.status(500).json({ error: 'Could not create room access token' });
+  }
+});
+
+app.post('/api/gifts/send', requireAuth, async (req, res) => {
+  const senderUid = req.user.uid;
+  const { roomId, recipientUid, giftId, requestId } = req.body || {};
+  const gift = GIFT_CATALOG[giftId];
+
+  if (!roomId || !recipientUid || !gift || !requestId) {
+    return res.status(400).json({ error: 'بيانات الهدية غير مكتملة' });
+  }
+  if (recipientUid === senderUid) {
+    return res.status(400).json({ error: 'لا يمكنك إرسال هدية لنفسك' });
+  }
+
+  const senderRef = db.collection('users').doc(senderUid);
+  const receiverRef = db.collection('users').doc(recipientUid);
+  const txRef = db.collection('giftTransactions').doc(String(requestId));
+  const msgRef = db.collection('rooms').doc(String(roomId)).collection('messages').doc();
+
+  try {
+    const result = await db.runTransaction(async (t) => {
+      const existingTx = await t.get(txRef);
+      if (existingTx.exists) return existingTx.data();
+
+      const [senderSnap, receiverSnap] = await Promise.all([
+        t.get(senderRef),
+        t.get(receiverRef)
+      ]);
+      if (!senderSnap.exists || !receiverSnap.exists) {
+        throw new Error('USER_NOT_FOUND');
       }
 
-      const user = await admin.auth().getUser(req.user.uid);
+      const senderData = senderSnap.data() || {};
+      const receiverData = receiverSnap.data() || {};
+      const senderCoins = Number(senderData.coins ?? 0);
+      const receiverCoins = Number(receiverData.coins ?? 0);
 
-      if (user.disabled) {
-        return res.status(403).json({
-          error: 'Account disabled'
-        });
+      if (senderCoins < gift.cost) {
+        throw new Error('INSUFFICIENT_COINS');
       }
 
-      const isOwner = req.user.uid === OWNER_UID;
-
-      const token = new AccessToken(
-        LIVEKIT_API_KEY,
-        LIVEKIT_API_SECRET,
-        {
-          identity: req.user.uid,
-          name: user.displayName || user.email || 'WISAL Member',
-          ttl: '10m'
-        }
-      );
-
-      token.addGrant({
-        roomJoin: true,
-        room: roomName,
-        canPublish: true,
-        canSubscribe: true,
-        canPublishData: true
-      });
-
-      const jwt = await token.toJwt();
-
-      res.json({
-        ok: true,
-        token: jwt,
-        serverUrl: LIVEKIT_URL,
-        roomName,
-        isOwner
-      });
-    } catch (error) {
-      console.error('LiveKit token failed:', error.message);
-      res.status(500).json({
-        error: 'Could not create room access token'
-      });
-    }
-  }
-);
-
-/* قائمة الأعضاء */
-app.get(
-  '/api/owner/users',
-  requireAuth,
-  requireOwner,
-  async (req, res) => {
-    try {
-      const result = await admin.auth().listUsers(100);
-
-      const users = result.users.map(user => ({
-        uid: user.uid,
-        email: user.email || '',
-        displayName: user.displayName || '',
-        disabled: user.disabled,
-        level: user.uid === OWNER_UID
+      const nextSenderCoins = senderCoins - gift.cost;
+      const nextReceiverCoins = receiverCoins + gift.cost;
+      const nextXp = Number(senderData.xp ?? 0) + gift.xp;
+      const nextLevel =
+        senderUid === OWNER_UID
           ? 50
-          : Number(user.customClaims?.level) || 1,
-        createdAt: user.metadata.creationTime || '',
-        lastSignInAt: user.metadata.lastSignInTime || ''
-      }));
+          : Math.min(50, Math.max(Number(senderData.level ?? 1), Math.floor(nextXp / 500) + 1));
 
-      res.json({
-        ok: true,
-        count: users.length,
-        users
+      t.update(senderRef, { coins: nextSenderCoins, xp: nextXp, level: nextLevel });
+      t.update(receiverRef, { coins: nextReceiverCoins });
+
+      const senderNumericId = senderData.numericId || '----';
+      const recipientNumericId = receiverData.numericId || '----';
+
+      const record = {
+        requestId: String(requestId),
+        roomId: String(roomId),
+        senderUid,
+        senderNumericId,
+        recipientUid,
+        recipientNumericId,
+        giftId,
+        giftName: gift.name,
+        cost: gift.cost,
+        createdAt: admin.firestore.FieldValue.serverTimestamp()
+      };
+      t.set(txRef, record);
+
+      t.set(msgRef, {
+        type: 'gift',
+        senderUid,
+        senderNumericId,
+        senderName: senderData.name || 'عضو وصال',
+        recipientUid,
+        recipientNumericId,
+        giftName: gift.name,
+        cost: gift.cost,
+        text: `🎁 أرسل ${gift.name} (🪙${gift.cost}) إلى ID: ${recipientNumericId}`,
+        createdAt: admin.firestore.FieldValue.serverTimestamp()
       });
-    } catch (error) {
-      console.error('Users list failed:', error.message);
-      res.status(500).json({
-        error: 'Could not load users'
-      });
+
+      return { senderCoins: nextSenderCoins, level: nextLevel, giftName: gift.name, cost: gift.cost };
+    });
+
+    return res.json({ ok: true, ...result });
+  } catch (error) {
+    if (error.message === 'INSUFFICIENT_COINS') {
+      return res.status(409).json({ error: 'رصيد العملات غير كافٍ' });
     }
-  }
-);
-
-/* تعديل مستوى العضو */
-app.post(
-  '/api/owner/users/:uid/level',
-  requireAuth,
-  requireOwner,
-  async (req, res) => {
-    try {
-      const targetUid = req.params.uid;
-      const level = req.body?.level;
-
-      if (targetUid === OWNER_UID) {
-        return res.status(403).json({
-          error: 'Owner level cannot be changed'
-        });
-      }
-
-      if (
-        !Number.isInteger(level) ||
-        level < 1 ||
-        level > 50
-      ) {
-        return res.status(400).json({
-          error: 'Level must be an integer from 1 to 50'
-        });
-      }
-
-      const userRecord = await admin.auth().getUser(targetUid);
-      const existing = userRecord.customClaims || {};
-
-      await admin.auth().setCustomUserClaims(targetUid, {
-        ...existing,
-        level
-      });
-
-      res.json({
-        ok: true,
-        uid: targetUid,
-        level
-      });
-    } catch (error) {
-      console.error('Level update failed:', error.message);
-      res.status(500).json({
-        error: 'Could not update member level'
-      });
+    if (error.message === 'USER_NOT_FOUND') {
+      return res.status(404).json({ error: 'المستخدم غير موجود' });
     }
+    console.error('Gift send failed:', error.message);
+    return res.status(500).json({ error: 'تعذر إتمام عملية الإهداء' });
   }
-);
+});
 
-/* المسارات غير الموجودة */
+app.get('/api/owner/users', requireAuth, requireOwner, async (req, res) => {
+  try {
+    const [authResult, fsSnap] = await Promise.all([
+      admin.auth().listUsers(100),
+      db.collection('users').get()
+    ]);
+
+    const fsMap = new Map();
+    fsSnap.forEach(docSnap => fsMap.set(docSnap.id, docSnap.data() || {}));
+
+    const users = authResult.users.map(user => {
+      const profile = fsMap.get(user.uid) || {};
+      return {
+        uid: user.uid,
+        numericId: profile.numericId || '',
+        email: user.email || '',
+        name: profile.name || user.displayName || '',
+        coins: Number(profile.coins ?? 0),
+        disabled: user.disabled,
+        level: user.uid === OWNER_UID ? 50 : Number(profile.level ?? user.customClaims?.level) || 1
+      };
+    });
+
+    res.json({ ok: true, count: users.length, users });
+  } catch (error) {
+    console.error('Users list failed:', error.message);
+    res.status(500).json({ error: 'Could not load users' });
+  }
+});
+
+app.post('/api/owner/users/:uid/level', requireAuth, requireOwner, async (req, res) => {
+  try {
+    const targetUid = req.params.uid;
+    const level = req.body?.level;
+
+    if (targetUid === OWNER_UID) {
+      return res.status(403).json({ error: 'Owner level cannot be changed' });
+    }
+    if (!Number.isInteger(level) || level < 1 || level > 50) {
+      return res.status(400).json({ error: 'Level must be an integer from 1 to 50' });
+    }
+
+    const userRecord = await admin.auth().getUser(targetUid);
+    const existing = userRecord.customClaims || {};
+
+    await Promise.all([
+      admin.auth().setCustomUserClaims(targetUid, { ...existing, level }),
+      db.collection('users').doc(targetUid).set({ level }, { merge: true })
+    ]);
+
+    res.json({ ok: true, uid: targetUid, level });
+  } catch (error) {
+    console.error('Level update failed:', error.message);
+    res.status(500).json({ error: 'Could not update member level' });
+  }
+});
+
 app.use((req, res) => {
-  res.status(404).json({
-    error: 'Not found'
-  });
+  res.status(404).json({ error: 'Not found' });
 });
 
 app.listen(PORT, '0.0.0.0', () => {

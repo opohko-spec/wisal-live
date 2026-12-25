@@ -269,7 +269,33 @@ peers={},remoteSessions={},offered=new Set(),processed=new Set(),
 pendingIce={};
 
 const $=id=>document.getElementById(id);
+const WISAL_API='https://wisal-live-server.onrender.com';
+let serverIdentity=null;
 
+async function syncOwnerStatus(user){
+  serverIdentity=null;
+
+  let token=await user.getIdToken();
+
+  const activation=await fetch(WISAL_API+'/api/owner/activate',{
+    method:'POST',
+    headers:{Authorization:'Bearer '+token}
+  });
+
+  if(activation.ok){
+    token=await user.getIdToken(true);
+  }
+
+  const response=await fetch(WISAL_API+'/api/me',{
+    headers:{Authorization:'Bearer '+token}
+  });
+
+  if(!response.ok){
+    throw new Error('تعذر التحقق من صلاحيات الحساب');
+  }
+
+  serverIdentity=await response.json();
+}
 const fallbackPhoto='data:image/svg+xml;charset=UTF-8,'+
 encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="100%" height="100%" rx="25" fill="#292333"/><text x="50%" y="58%" font-size="55" text-anchor="middle" fill="#e8c477">♛</text></svg>');
 
@@ -757,6 +783,19 @@ return;
 }
 try{
 profile=await ensureProfile(user);
+
+try{
+  await syncOwnerStatus(user);
+
+  if(serverIdentity?.isOwner){
+    profile.role='owner';
+    profile.isOwner=true;
+    profile.level=50;
+  }
+}catch(e){
+  console.error('WISAL API:',e);
+}
+
 updateProfileUI();
 showPage('home');
 }catch(e){

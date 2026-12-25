@@ -22,9 +22,7 @@ if (!process.env.FIREBASE_SERVICE_ACCOUNT_JSON || !OWNER_UID) {
 let serviceAccount;
 
 try {
-  serviceAccount = JSON.parse(
-    process.env.FIREBASE_SERVICE_ACCOUNT_JSON
-  );
+  serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
 } catch (error) {
   console.error('Invalid Firebase service account JSON.');
   process.exit(1);
@@ -118,7 +116,7 @@ app.post('/api/owner/activate', requireAuth, requireOwner, async (req, res) => {
   }
 });
 
-/* قائمة الأعضاء - للمالك فقط */
+/* قائمة الأعضاء ومستوياتهم */
 app.get('/api/owner/users', requireAuth, requireOwner, async (req, res) => {
   try {
     const result = await admin.auth().listUsers(100);
@@ -128,6 +126,9 @@ app.get('/api/owner/users', requireAuth, requireOwner, async (req, res) => {
       email: user.email || '',
       displayName: user.displayName || '',
       disabled: user.disabled,
+      level: user.uid === OWNER_UID
+        ? 50
+        : Number(user.customClaims?.level) || 1,
       createdAt: user.metadata.creationTime || '',
       lastSignInAt: user.metadata.lastSignInTime || ''
     }));
@@ -144,6 +145,50 @@ app.get('/api/owner/users', requireAuth, requireOwner, async (req, res) => {
     });
   }
 });
+
+/* تعديل مستوى العضو - للمالك فقط */
+app.post(
+  '/api/owner/users/:uid/level',
+  requireAuth,
+  requireOwner,
+  async (req, res) => {
+    try {
+      const targetUid = req.params.uid;
+      const level = req.body?.level;
+
+      if (targetUid === OWNER_UID) {
+        return res.status(403).json({
+          error: 'Owner level cannot be changed'
+        });
+      }
+
+      if (!Number.isInteger(level) || level < 1 || level > 50) {
+        return res.status(400).json({
+          error: 'Level must be an integer from 1 to 50'
+        });
+      }
+
+      const userRecord = await admin.auth().getUser(targetUid);
+      const existing = userRecord.customClaims || {};
+
+      await admin.auth().setCustomUserClaims(targetUid, {
+        ...existing,
+        level
+      });
+
+      res.json({
+        ok: true,
+        uid: targetUid,
+        level
+      });
+    } catch (error) {
+      console.error('Level update failed:', error.message);
+      res.status(500).json({
+        error: 'Could not update member level'
+      });
+    }
+  }
+);
 
 app.use((req, res) => {
   res.status(404).json({

@@ -67,6 +67,15 @@ function requireAuth(req, res, next) {
     });
 }
 
+function requireOwner(req, res, next) {
+  if (!req.user || req.user.uid !== OWNER_UID) {
+    return res.status(403).json({
+      error: 'Owner access only'
+    });
+  }
+  next();
+}
+
 app.get('/health', (req, res) => {
   res.json({
     ok: true,
@@ -85,13 +94,7 @@ app.get('/api/me', requireAuth, (req, res) => {
   });
 });
 
-app.post('/api/owner/activate', requireAuth, async (req, res) => {
-  if (req.user.uid !== OWNER_UID) {
-    return res.status(403).json({
-      error: 'Owner access only'
-    });
-  }
-
+app.post('/api/owner/activate', requireAuth, requireOwner, async (req, res) => {
   try {
     const userRecord = await admin.auth().getUser(OWNER_UID);
     const existing = userRecord.customClaims || {};
@@ -105,12 +108,39 @@ app.post('/api/owner/activate', requireAuth, async (req, res) => {
 
     res.json({
       ok: true,
-      message: 'Owner permissions assigned. Sign out and sign in again.'
+      message: 'Owner permissions assigned.'
     });
   } catch (error) {
     console.error('Owner activation failed:', error.message);
     res.status(500).json({
       error: 'Could not activate owner permissions'
+    });
+  }
+});
+
+/* قائمة الأعضاء - للمالك فقط */
+app.get('/api/owner/users', requireAuth, requireOwner, async (req, res) => {
+  try {
+    const result = await admin.auth().listUsers(100);
+
+    const users = result.users.map(user => ({
+      uid: user.uid,
+      email: user.email || '',
+      displayName: user.displayName || '',
+      disabled: user.disabled,
+      createdAt: user.metadata.creationTime || '',
+      lastSignInAt: user.metadata.lastSignInTime || ''
+    }));
+
+    res.json({
+      ok: true,
+      count: users.length,
+      users
+    });
+  } catch (error) {
+    console.error('Users list failed:', error.message);
+    res.status(500).json({
+      error: 'Could not load users'
     });
   }
 });

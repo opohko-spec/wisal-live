@@ -172,7 +172,7 @@ font-size:11px;font-weight:bold;box-shadow:0 0 12px #e8c47733
 <div class="muted" id="homeEmail"></div>
 <div><span class="levelBadge" id="homeLevel">✦ المستوى 1</span></div>
 <div class="ownerBadge hidden" id="homeOwnerBadge"><span class="ownerCrown">♛</span> مالك التطبيق</div>
-  <button class="btn soft hidden" id="ownerPanelButton" onclick="toggleOwnerPanel()">👑 لوحة المالك</button>
+<button class="btn soft hidden" id="ownerPanelButton" onclick="toggleOwnerPanel()">👑 لوحة المالك</button>
 <div class="card hidden" id="ownerPanel">
 <h3>إدارة أعضاء وصال</h3>
 <p class="muted">قائمة الحسابات المسجلة في التطبيق.</p>
@@ -303,7 +303,9 @@ async function syncOwnerStatus(user){
   }
 
   serverIdentity=await response.json();
-}function toggleOwnerPanel(){
+}
+
+function toggleOwnerPanel(){
   if(serverIdentity?.isOwner!==true){
     alert('هذه اللوحة خاصة بمالك التطبيق فقط');
     return;
@@ -352,6 +354,7 @@ async function loadOwnerUsers(){
     button.disabled=false;
   }
 }
+
 const fallbackPhoto='data:image/svg+xml;charset=UTF-8,'+
 encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="100%" height="100%" rx="25" fill="#292333"/><text x="50%" y="58%" font-size="55" text-anchor="middle" fill="#e8c477">♛</text></svg>');
 
@@ -432,6 +435,7 @@ fill="none" stroke="${b}" stroke-width="3" stroke-linecap="round" stroke-linejoi
 return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
 }
 
+/* تحديث بيانات الملف وإظهار لوحة المالك */
 function updateProfileUI(){
 const name=profile.displayName||'عضو وصال';
 const photo=profile.photo||fallbackPhoto;
@@ -452,8 +456,14 @@ $('homeLevel').style.setProperty('--frame-b',tier.b);
 $('profileLevel').style.setProperty('--frame-b',tier.b);
 
 const isOwner=serverIdentity?.isOwner===true;
+
 $('homeOwnerBadge').classList.toggle('hidden',!isOwner);
 $('profileOwnerBadge').classList.toggle('hidden',!isOwner);
+$('ownerPanelButton').classList.toggle('hidden',!isOwner);
+
+if(!isOwner){
+  $('ownerPanel').classList.add('hidden');
+}
 
 $('displayName').value=name;
 $('homeEmail').textContent=currentUser.email||'';
@@ -835,6 +845,7 @@ $('appView').classList.toggle('hidden',!user);
 $('bottomNav').classList.toggle('hidden',!user);
 if(!user){
 if(currentRoom)await leaveRoomIfNeeded();
+serverIdentity=null;
 return;
 }
 try{

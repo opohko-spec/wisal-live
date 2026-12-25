@@ -395,7 +395,7 @@ $('profileLevel').textContent='✦ المستوى '+level+' · '+tier.name;
 $('homeLevel').style.setProperty('--frame-b',tier.b);
 $('profileLevel').style.setProperty('--frame-b',tier.b);
 
-const isOwner=profile.role==='owner'||profile.isOwner===true;
+const isOwner=serverIdentity?.isOwner===true;
 $('homeOwnerBadge').classList.toggle('hidden',!isOwner);
 $('profileOwnerBadge').classList.toggle('hidden',!isOwner);
 

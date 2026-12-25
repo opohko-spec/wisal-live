@@ -2,11 +2,12 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <link rel="manifest" href="/wisal-live/manifest.webmanifest">
-<meta name="theme-color" content="#d4af37">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#d4af37">
+<link rel="manifest" href="/wisal-live/manifest.webmanifest">
 <title>WISAL LIVE | وصال لايف</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090909;color:#fff;font-family:Arial}
@@ -33,15 +34,14 @@ audio{display:none}
 footer{text-align:center;color:#777;padding:20px}
 </style>
 </head>
-<body>
 
+<body>
 <header>
 <div class="logo">👑 WISAL LIVE</div>
 <p>وِصال لايف | مجتمعك.. صوتك.. عالمك</p>
 </header>
 
 <main>
-
 <section class="panel" id="auth">
 <h2>أهلاً بك في وِصال لايف</h2>
 <input id="email" type="email" placeholder="البريد الإلكتروني">
@@ -52,7 +52,6 @@ footer{text-align:center;color:#777;padding:20px}
 </section>
 
 <section id="app">
-
 <div class="panel">
 <h2>ملفي الشخصي 👑</h2>
 <img id="profilePhoto" src="https://placehold.co/100x100/171717/e8bd59?text=W" alt="الصورة الشخصية">
@@ -92,10 +91,9 @@ footer{text-align:center;color:#777;padding:20px}
 <h2>🎙️ البث الصوتي</h2>
 <p id="voiceStatus">لم تبدأ الاتصال بعد</p>
 <div id="membersList"></div>
-<button id="micButton" onclick="toggleMic()">إيقاف الميكروفون</button>
+<button id="micButton" onclick="startVoice()">بدء البث الصوتي</button>
 <button class="secondary" onclick="leaveVoice()">مغادرة البث</button>
 </div>
-
 </section>
 </main>
 
@@ -231,12 +229,17 @@ document.getElementById("profileMessage").textContent=e.message;
 }
 
 async function openRoom(id,title){
-closeRoom();
+await leaveVoice();
+if(chatUnsubscribe){chatUnsubscribe();chatUnsubscribe=null;}
 currentRoom=id;
 document.getElementById("roomsPanel").style.display="none";
 document.getElementById("chatPanel").style.display="block";
+document.getElementById("voicePanel").style.display="block";
 document.getElementById("roomTitle").textContent=title;
 document.getElementById("messages").innerHTML="";
+document.getElementById("voiceStatus").textContent="اضغط بدء البث لتشغيل الميكروفون";
+document.getElementById("micButton").textContent="بدء البث الصوتي";
+document.getElementById("micButton").onclick=startVoice;
 
 chatUnsubscribe=db.collection("rooms").doc(id)
 .collection("messages").orderBy("createdAt","asc")
@@ -263,7 +266,7 @@ document.getElementById("chatStatus").textContent=e.message;
 async function sendMessage(){
 const input=document.getElementById("chatInput");
 const text=input.value.trim();
-if(!text||!currentRoom)return;
+if(!text||!currentRoom||!currentUser)return;
 try{
 await db.collection("rooms").doc(currentRoom)
 .collection("messages").add({
@@ -286,12 +289,12 @@ function closeRoom(){
 if(chatUnsubscribe){chatUnsubscribe();chatUnsubscribe=null;}
 currentRoom=null;
 document.getElementById("chatPanel").style.display="none";
+document.getElementById("voicePanel").style.display="none";
 if(currentUser)document.getElementById("roomsPanel").style.display="block";
 }
 
 function signalCollection(){
-return db.collection("voiceRooms").doc(currentRoom)
-.collection("signals");
+return db.collection("voiceRooms").doc(currentRoom).collection("signals");
 }
 
 async function sendSignal(to,toSession,type,data){
@@ -308,21 +311,17 @@ createdAt:firebase.firestore.FieldValue.serverTimestamp()
 
 function createPeer(remoteUid,remoteSession){
 if(peers[remoteUid])return peers[remoteUid];
-
 remoteSessions[remoteUid]=remoteSession;
 const pc=new RTCPeerConnection(rtcConfig);
 peers[remoteUid]=pc;
 pendingIce[remoteUid]=[];
 
-localStream.getTracks().forEach(track=>{
-pc.addTrack(track,localStream);
-});
+localStream.getTracks().forEach(track=>pc.addTrack(track,localStream));
 
 pc.onicecandidate=async event=>{
 if(!event.candidate)return;
 try{
-await sendSignal(remoteUid,remoteSessions[remoteUid],
-"candidate",event.candidate.toJSON());
+await sendSignal(remoteUid,remoteSessions[remoteUid],"candidate",event.candidate.toJSON());
 }catch(e){console.error(e);}
 };
 
@@ -340,10 +339,8 @@ audio.play().catch(()=>{});
 };
 
 pc.onconnectionstatechange=()=>{
-document.getElementById("voiceStatus").textContent=
-"حالة الاتصال: "+pc.connectionState;
+document.getElementById("voiceStatus").textContent="حالة الاتصال: "+pc.connectionState;
 };
-
 return pc;
 }
 
@@ -361,9 +358,7 @@ async function processSignal(doc){
 if(processedSignals[doc.id])return;
 processedSignals[doc.id]=true;
 const s=doc.data();
-
-if(s.toSession!==mySession)return;
-if(s.from===currentUser.uid)return;
+if(s.toSession!==mySession||s.from===currentUser.uid)return;
 
 const remoteSession=remoteSessions[s.from];
 if(!remoteSession||remoteSession!==s.fromSession)return;
@@ -376,9 +371,7 @@ await pc.setRemoteDescription(new RTCSessionDescription(s.data));
 await flushIce(s.from);
 const answer=await pc.createAnswer();
 await pc.setLocalDescription(answer);
-await sendSignal(s.from,s.fromSession,"answer",{
-type:answer.type,sdp:answer.sdp
-});
+await sendSignal(s.from,s.fromSession,"answer",{type:answer.type,sdp:answer.sdp});
 }
 else if(s.type==="answer"){
 if(!pc.currentRemoteDescription){
@@ -396,14 +389,12 @@ pendingIce[s.from].push(s.data);
 await doc.ref.delete();
 }catch(e){
 console.error("Signal error",e);
-document.getElementById("voiceStatus").textContent=
-"مشكلة في الاتصال: "+e.message;
+document.getElementById("voiceStatus").textContent="مشكلة في الاتصال: "+e.message;
 }
 }
 
 async function startVoice(){
-if(!currentUser||!currentRoom)return;
-
+if(!currentUser||!currentRoom||localStream)return;
 const status=document.getElementById("voiceStatus");
 status.textContent="نطلب إذن الميكروفون...";
 
@@ -417,9 +408,11 @@ status.textContent="لم نستطع تشغيل الميكروفون: "+e.message
 return;
 }
 
+document.getElementById("micButton").textContent="إيقاف الميكروفون";
+document.getElementById("micButton").onclick=toggleMic;
+
 mySession=Date.now().toString()+"_"+Math.random().toString(36).slice(2);
-const members=db.collection("voiceRooms").doc(currentRoom)
-.collection("members");
+const members=db.collection("voiceRooms").doc(currentRoom).collection("members");
 
 try{
 await members.doc(currentUser.uid).set({
@@ -442,12 +435,7 @@ if(m.sessionId)active[d.id]=m;
 const ids=Object.keys(active);
 document.getElementById("membersList").innerHTML=
 "<div class='member'>🎙️ أنت داخل الغرفة</div>"+
-ids.map(uid=>"<div class='member'>👤 "+
-escapeHtml(active[uid].name||"عضو")+"</div>").join("");
-
-if(ids.length>5){
-status.textContent="الغرفة ممتلئة في النسخة التجريبية (الحد 6 أعضاء).";
-}
+ids.map(uid=>"<div class='member'>👤 "+escapeHtml(active[uid].name||"عضو")+"</div>").join("");
 
 for(const uid of Object.keys(peers)){
 if(!active[uid]){
@@ -477,9 +465,7 @@ try{
 const pc=peers[uid];
 const offer=await pc.createOffer();
 await pc.setLocalDescription(offer);
-await sendSignal(uid,m.sessionId,"offer",{
-type:offer.type,sdp:offer.sdp
-});
+await sendSignal(uid,m.sessionId,"offer",{type:offer.type,sdp:offer.sdp});
 }catch(e){
 status.textContent="تعذر بدء الاتصال: "+e.message;
 }
@@ -487,13 +473,10 @@ status.textContent="تعذر بدء الاتصال: "+e.message;
 }
 });
 
-signalUnsubscribe=signalCollection()
-.where("to","==",currentUser.uid)
+signalUnsubscribe=signalCollection().where("to","==",currentUser.uid)
 .onSnapshot(snapshot=>{
 snapshot.docChanges().forEach(change=>{
-if(change.type==="added"){
-processSignal(change.doc);
-}
+if(change.type==="added")processSignal(change.doc);
 });
 });
 
@@ -516,7 +499,7 @@ return String(value).replace(/[&<>"']/g,c=>({
 })[c]);
 }
 
-async function toggleMic(){
+function toggleMic(){
 if(!localStream)return;
 const track=localStream.getAudioTracks()[0];
 if(!track)return;
@@ -555,9 +538,10 @@ await db.collection("voiceRooms").doc(currentRoom)
 }
 
 mySession=null;
-document.getElementById("voicePanel").style.display="none";
-document.getElementById("roomsPanel").style.display="block";
-document.getElementById("voiceStatus").textContent="تم مغادرة البث";
+document.getElementById("micButton").textContent="بدء البث الصوتي";
+document.getElementById("micButton").onclick=startVoice;
+document.getElementById("membersList").innerHTML="";
+document.getElementById("voiceStatus").textContent="تم إيقاف البث";
 }
 
 async function logout(){
@@ -570,11 +554,9 @@ auth.onAuthStateChanged(async user=>{
 currentUser=user;
 document.getElementById("auth").style.display=user?"none":"block";
 document.getElementById("app").style.display=user?"block":"none";
-
 if(!user)return;
 
 document.getElementById("userEmail").textContent=user.email||"";
-
 try{
 profile=await saveUserProfile(user);
 document.getElementById("displayName").value=profile.displayName||"";
@@ -585,18 +567,15 @@ document.getElementById("coinBalance").textContent=profile.coins??500;
 alert("تعذر تحميل بيانات الحساب: "+e.message);
 }
 });
+</script>
 
-const oldOpenRoom=openRoom;
-openRoom=async function(id,title){
-await leaveVoice();
-await oldOpenRoom(id,title);
-document.getElementById("voicePanel").style.display="block";
-document.getElementById("voiceStatus").textContent="اضغط بدء البث لتشغيل الميكروفون";
-const oldButton=document.getElementById("micButton");
-oldButton.textContent="بدء البث الصوتي";
-oldButton.onclick=startVoice;
-};
-
+<script>
+if("serviceWorker" in navigator){
+window.addEventListener("load",()=>{
+navigator.serviceWorker.register("/wisal-live/service-worker.js")
+.catch(error=>console.error("Service Worker:",error));
+});
+}
 </script>
 </body>
 </html>

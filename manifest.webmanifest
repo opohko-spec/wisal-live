@@ -10,5 +10,12 @@
   "dir": "rtl",
   "lang": "ar",
   "background_color": "#0d0d0d",
-  "theme_color": "#d4af37"
+  "theme_color": "#d4af37",
+  "icons": [
+    {
+      "src": "./1798164345187.jpg",
+      "sizes": "177x177",
+      "type": "image/jpeg"
+    }
+  ]
 }

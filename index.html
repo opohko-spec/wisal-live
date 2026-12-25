@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -100,31 +99,11 @@ display:flex;justify-content:center
 .nav.active{color:var(--gold);background:#292333}
 .foot{text-align:center;color:#696475;font-size:10px;padding:18px 0}
 .hint{border-right:3px solid var(--gold2);padding:8px 11px;background:#211e29;color:#c9c1d0;border-radius:8px;font-size:11px;line-height:1.7}
-.avatarWrap{
-width:86px;height:86px;position:relative;flex-shrink:0;
-display:grid;place-items:center;isolation:isolate
-}
-.avatarWrap .avatar{
-width:64px;height:64px;border:2px solid var(--frame-a,#e8c477);
-border-radius:22px;object-fit:cover;background:#272131;z-index:1
-}
-.avatarFrame{
-position:absolute;inset:0;width:100%;height:100%;
-object-fit:contain;z-index:2;pointer-events:none;
-filter:drop-shadow(0 0 6px var(--frame-b,#e8c477))
-}
-.levelBadge{
-display:inline-block;margin-top:7px;padding:5px 11px;
-border-radius:20px;border:1px solid var(--frame-b,#e8c477);
-color:var(--frame-b,#e8c477);background:#211b2b;
-font-size:11px;font-weight:bold
-}
-.ownerBadge{
-display:inline-flex;align-items:center;gap:6px;margin-top:7px;
-padding:5px 11px;border:1px solid #e8c477;border-radius:9px;
-color:#ffe6a0;background:linear-gradient(120deg,#30200e,#59401c);
-font-size:11px;font-weight:bold;box-shadow:0 0 12px #e8c47733
-}
+.avatarWrap{width:86px;height:86px;position:relative;flex-shrink:0;display:grid;place-items:center;isolation:isolate}
+.avatarWrap .avatar{width:64px;height:64px;border:2px solid var(--frame-a,#e8c477);border-radius:22px;object-fit:cover;background:#272131;z-index:1}
+.avatarFrame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;pointer-events:none;filter:drop-shadow(0 0 6px var(--frame-b,#e8c477))}
+.levelBadge{display:inline-block;margin-top:7px;padding:5px 11px;border-radius:20px;border:1px solid var(--frame-b,#e8c477);color:var(--frame-b,#e8c477);background:#211b2b;font-size:11px;font-weight:bold}
+.ownerBadge{display:inline-flex;align-items:center;gap:6px;margin-top:7px;padding:5px 11px;border:1px solid #e8c477;border-radius:9px;color:#ffe6a0;background:linear-gradient(120deg,#30200e,#59401c);font-size:11px;font-weight:bold;box-shadow:0 0 12px #e8c47733}
 .ownerBadge .ownerCrown{font-size:16px;filter:drop-shadow(0 0 4px #f4d47b)}
 .ownerUserCard{border:1px solid #51432f;background:#1a1722;border-radius:15px;padding:13px;margin:10px 0}
 .ownerUserCard .userEmail{font-size:12px;color:#c2b9cb;overflow-wrap:anywhere;margin-top:5px}
@@ -134,797 +113,1166 @@ font-size:11px;font-weight:bold;box-shadow:0 0 12px #e8c47733
 .levelUp{background:linear-gradient(110deg,#9d702d,#f0d58f);color:#211626}
 .levelDown{background:#292333;color:#eee;border:1px solid #594735}
 .ownerLevel{color:var(--gold);font-size:12px;margin-top:8px}
+.micPanel{margin-top:12px;padding:12px;border:1px solid #51432f;border-radius:14px;background:#171521}
+.micRequest{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-bottom:1px solid #393044}
+.micRequest button{padding:8px 11px;border-radius:9px;background:#a87831;color:#211626;font-weight:bold}
+.micRequest button.deny{background:#392431;color:#ffd2d2;border:1px solid #74404a}
 @media(max-width:390px){.profile{gap:8px}.avatarWrap{width:74px;height:74px}.avatarWrap .avatar{width:56px;height:56px}.coin{padding:7px;font-size:11px}}
 </style>
 </head>
 <body>
-<div class="shell">
-<header class="top">
-<div class="brand"><div class="crown">♛</div><div><strong>WISAL LIVE</strong><small>وِصال لايف · مجتمعك.. صوتك.. عالمك</small></div></div>
-<div class="online">● مجتمع وصال</div>
-</header>
+  <div class="shell">
+  <header class="top">
+    <div class="brand">
+      <div class="crown">♛</div>
+      <div>
+        <strong>WISAL LIVE</strong>
+        <small>مجتمعك.. صوتك.. عالمك</small>
+      </div>
+    </div>
+    <div class="online">● وصال لايف</div>
+  </header>
 
-<section id="authView">
-<div class="hero"><div class="eyebrow">مرحباً بك في عالم وصال</div><h1>صوتك يجمعنا ✨</h1><p>مساحتك للأصدقاء والحوارات والغرف الصوتية. سجّل دخولك وابدأ رحلتك.</p></div>
-<div class="card">
-<h2 id="authTitle">تسجيل الدخول</h2>
-<div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
-<div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" placeholder="6 أحرف على الأقل"></div>
-<button class="btn" id="authSubmit" onclick="submitAuth()">تسجيل الدخول</button>
-<button class="btn alt" id="switchAuth" onclick="switchAuthMode()">إنشاء حساب جديد</button>
-<button class="btn soft" onclick="resetPassword()">نسيت كلمة المرور؟</button>
-<p class="status" id="authStatus" role="status"></p>
-<p class="muted">باستخدامك التطبيق، حافظ على الاحترام والخصوصية داخل المجتمع.</p>
-</div>
-</section>
+  <section class="hero">
+    <div class="eyebrow">أهلاً بك في عالم وصال</div>
+    <h1>اجتمعوا.. وتواصلوا بصوتكم</h1>
+    <p>غرف صوتية، دردشات، أصدقاء وفعاليات في مكان واحد.</p>
+  </section>
 
-<section id="appView" class="hidden">
-<div class="hero"><div class="eyebrow">أهلاً بك في مجتمعنا</div><h1>مساء الوصال 🌙</h1><p>تواصل، تعرّف على أصدقاء جدد، وشاركنا أجمل الأوقات.</p></div>
-<div class="tabs">
-<button class="tab active" data-page="home" onclick="showPage('home')">الرئيسية</button>
-<button class="tab" data-page="rooms" onclick="showPage('rooms')">الغرف الصوتية</button>
-<button class="tab" data-page="profile" onclick="showPage('profile')">حسابي</button>
-</div>
+  <section id="authView" class="card">
+    <h2>تسجيل الدخول</h2>
+    <div class="field">
+      <label>البريد الإلكتروني</label>
+      <input id="email" type="email" placeholder="أدخل بريدك الإلكتروني">
+    </div>
+    <div class="field">
+      <label>كلمة المرور</label>
+      <input id="password" type="password" placeholder="أدخل كلمة المرور">
+    </div>
+    <button class="btn" id="loginBtn">دخول إلى وصال</button>
+    <button class="btn alt" id="signupBtn">إنشاء حساب جديد</button>
+    <button class="btn soft" id="resetBtn">نسيت كلمة المرور؟</button>
+    <div id="authStatus" class="status"></div>
+  </section>
 
-<div id="page-home" class="page">
-<div class="card">
-<div class="profile">
-<div class="avatarWrap">
-<img class="avatar" id="homePhoto" alt="الصورة الشخصية">
-<img class="avatarFrame" id="homeFrame" alt="">
-</div>
-<div class="profileDetails">
-<b id="homeName">عضو وصال</b>
-<div class="muted" id="homeEmail"></div>
-<div><span class="levelBadge" id="homeLevel">✦ المستوى 1</span></div>
-<div class="ownerBadge hidden" id="homeOwnerBadge"><span class="ownerCrown">♛</span> مالك التطبيق · MAX</div>
-<button class="btn soft hidden" id="ownerPanelButton" onclick="toggleOwnerPanel()">👑 لوحة المالك</button>
-<div class="card hidden" id="ownerPanel">
-<h3>إدارة أعضاء وصال</h3>
-<p class="muted">عرض الحسابات المسجلة والتحكم بمستويات الأعضاء من 1 إلى 50.</p>
-<button class="btn" id="loadUsersButton" onclick="loadOwnerUsers()">عرض / تحديث الأعضاء</button>
-<p class="status" id="ownerUsersStatus"></p>
-<div id="ownerUsersList"></div>
-</div>
-</div>
-<div class="coin">🪙 <span id="homeCoins">500</span></div>
-</div>
-</div>
-<div class="card">
-<h2>اكتشف وصال</h2>
-<div class="room"><div class="roomIcon">🎙️</div><div class="roomInfo"><b>سهرة الأصدقاء</b><small>سوالف وضحكات ولقاء الأحبة</small></div><button class="join" onclick="enterRoom('friends','سهرة الأصدقاء')">دخول</button></div>
-<div class="room"><div class="roomIcon">🎵</div><div class="roomInfo"><b>نغمات وذكريات</b><small>جلسة هادئة ومشاركة الذكريات</small></div><button class="join" onclick="enterRoom('music','نغمات وذكريات')">دخول</button></div>
-</div>
-</div>
+  <main id="appView" class="hidden">
+    <section class="card">
+      <div class="profile">
+        <div class="avatarWrap">
+          <img id="avatar" class="avatar" alt="الصورة الشخصية">
+          <img id="avatarFrame" class="avatarFrame hidden" alt="">
+        </div>
+        <div class="profileDetails">
+          <b id="userName">عضو وصال</b>
+          <div id="userLevel" class="levelBadge">المستوى 1</div>
+          <div id="ownerBadge" class="ownerBadge hidden">
+            <span class="ownerCrown">♛</span>
+            مالك التطبيق MAX
+          </div>
+          <div class="muted" id="userEmail"></div>
+        </div>
+        <div class="coin">🪙 <span id="coinBalance">500</span></div>
+      </div>
+    </section>
 
-<div id="page-rooms" class="page hidden">
-<div class="card">
-<h2>الغرف الصوتية</h2><p class="muted">اختر الغرفة المناسبة لك. الدردشة النصية متاحة داخل الغرفة.</p>
-<div class="room"><div class="roomIcon">🎙️</div><div class="roomInfo"><b>سهرة الأصدقاء</b><small>غرفة عامة</small></div><button class="join" onclick="enterRoom('friends','سهرة الأصدقاء')">دخول</button></div>
-<div class="room"><div class="roomIcon">🎵</div><div class="roomInfo"><b>نغمات وذكريات</b><small>غرفة عامة</small></div><button class="join" onclick="enterRoom('music','نغمات وذكريات')">دخول</button></div>
-</div>
-</div>
+    <div class="tabs">
+      <button class="tab active" data-page="homePage">الرئيسية</button>
+      <button class="tab" data-page="roomsPage">الغرف</button>
+      <button class="tab" data-page="profilePage">حسابي</button>
+    </div>
 
-<div id="page-profile" class="page hidden">
-<div class="card">
-<h2>ملفي الشخصي 👑</h2>
-<div class="profile" style="margin-bottom:14px">
-<div class="avatarWrap">
-<img class="avatar" id="profilePhoto" alt="الصورة الشخصية">
-<img class="avatarFrame" id="profileFrame" alt="">
-</div>
-<div class="profileDetails">
-<b id="profileNamePreview">عضو وصال</b>
-<div class="muted" id="profileEmail"></div>
-<div><span class="levelBadge" id="profileLevel">✦ المستوى 1</span></div>
-<div class="ownerBadge hidden" id="profileOwnerBadge"><span class="ownerCrown">♛</span> مالك التطبيق · MAX</div>
-</div>
-</div>
-<div class="field"><label>الاسم الظاهر</label><input id="displayName" maxlength="30" placeholder="اكتب اسمك"></div>
-<div class="field"><label>الصورة الشخصية (حتى 1 ميغابايت)</label><input id="photoFile" type="file" accept="image/*"></div>
-<button class="btn" onclick="saveProfile()">حفظ التعديلات</button>
-<p class="status" id="profileStatus"></p>
-<div class="hint">رصيدك التجريبي: <b id="profileCoins">500</b> عملة. لا توجد عمليات شراء أو تحويل أموال مفعّلة حالياً.</div>
-<button class="btn alt" onclick="logout()">تسجيل الخروج</button>
-</div>
-</div>
+    <section id="homePage" class="page">
+      <div class="card">
+        <h2>مرحباً بك في وصال لايف</h2>
+        <p class="muted">اكتشف الغرف الصوتية وتواصل مع الأصدقاء.</p>
+        <button class="btn" onclick="showPage('roomsPage')">🎙️ اكتشف الغرف</button>
+      </div>
 
-<div id="roomView" class="hidden">
-<div class="card">
-<h2 id="roomHeading">غرفة وصال</h2>
-<div class="chatbox" id="messages" aria-live="polite"></div>
-<div class="chatrow"><input id="chatInput" maxlength="700" placeholder="اكتب رسالتك..."><button onclick="sendMessage()">إرسال</button></div>
-<p class="status" id="chatStatus"></p>
-<button class="btn alt" onclick="leaveRoom()">العودة للغرف</button>
-</div>
-<div class="card">
-<h2>البث الصوتي</h2>
-<div class="voiceState" id="voiceStatus">لم تنضم إلى البث الصوتي بعد</div>
-<button class="btn" id="voiceButton" onclick="startVoice()">🎙️ الانضمام بالصوت</button>
-<button class="btn alt" id="micToggle" onclick="toggleMic()" disabled>إيقاف الميكروفون</button>
-<div id="membersList"></div>
-<p class="muted">قد يتطلب الاتصال الصوتي سماح المتصفح باستخدام الميكروفون. جودة الاتصال تعتمد على الشبكة وتوفر خادم ترحيل صوتي.</p>
-</div>
-</div>
-</section>
-<div class="foot">WISAL LIVE © جميع الحقوق محفوظة</div>
+      <div class="card">
+        <h3>الغرف المميزة</h3>
+        <div class="room">
+          <div class="roomIcon">🎶</div>
+          <div class="roomInfo">
+            <b>سهرة الأصدقاء</b>
+            <small>غرفة صوتية عامة</small>
+          </div>
+          <button class="join" onclick="enterRoom('friends')">دخول</button>
+        </div>
+        <div class="room">
+          <div class="roomIcon">🎧</div>
+          <div class="roomInfo">
+            <b>نغمات وذكريات</b>
+            <small>غرفة صوتية عامة</small>
+          </div>
+          <button class="join" onclick="enterRoom('music')">دخول</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="roomsPage" class="page hidden">
+      <div class="card">
+        <h2>الغرف الصوتية</h2>
+        <div class="room">
+          <div class="roomIcon">🎉</div>
+          <div class="roomInfo">
+            <b>سهرة الأصدقاء</b>
+            <small>تعارف ودردشة صوتية</small>
+          </div>
+          <button class="join" onclick="enterRoom('friends')">دخول</button>
+        </div>
+        <div class="room">
+          <div class="roomIcon">🎼</div>
+          <div class="roomInfo">
+            <b>نغمات وذكريات</b>
+            <small>جلسة صوتية وموسيقى</small>
+          </div>
+          <button class="join" onclick="enterRoom('music')">دخول</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="profilePage" class="page hidden">
+      <div class="card">
+        <h2>ملفي الشخصي</h2>
+        <div class="field">
+          <label>الاسم المعروض</label>
+          <input id="editName" maxlength="30" placeholder="اكتب اسمك">
+        </div>
+        <button class="btn" id="saveProfileBtn">حفظ التعديلات</button>
+        <button class="btn alt" id="logoutBtn">تسجيل الخروج</button>
+        <div id="profileStatus" class="status"></div>
+      </div>
+      <div id="ownerPanel" class="card hidden">
+        <h2>♛ لوحة مالك التطبيق</h2>
+        <p class="muted">إدارة مستويات أعضاء وصال.</p>
+        <button class="btn" id="loadUsersBtn">عرض الأعضاء</button>
+        <div id="ownerUsers"></div>
+      </div>
+    </section>
+
+    <section id="roomPage" class="page hidden">
+      <div class="card">
+        <h2 id="roomTitle">الغرفة الصوتية</h2>
+        <div class="voiceState" id="voiceStatus">لم تنضم إلى الغرفة بعد</div>
+        <div class="micPanel">
+          <h3>🎙️ نظام المايكات</h3>
+          <p class="muted" id="micStatus">انضم إلى الغرفة للاستماع وطلب المايك.</p>
+          <button class="btn" id="requestMicBtn">طلب المايك</button>
+          <button class="btn alt" id="toggleMicBtn" disabled>تشغيل الميكروفون</button>
+          <button class="btn soft" id="leaveRoomBtn">مغادرة الغرفة</button>
+          <div id="hostRequests"></div>
+          <div id="speakersList"></div>
+        </div>
+        <h3>أعضاء الغرفة</h3>
+        <div id="roomMembers"></div>
+      </div>
+
+      <div class="card">
+        <h3>دردشة الغرفة</h3>
+        <div id="chatMessages" class="chatbox"></div>
+        <div class="chatrow">
+          <input id="chatInput" maxlength="1000" placeholder="اكتب رسالة...">
+          <button id="sendChatBtn">إرسال</button>
+        </div>
+        <div id="chatStatus" class="status"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="foot">WISAL LIVE © وصال لايف</div>
 </div>
 
 <nav id="bottomNav" class="bottom hidden">
-<div class="bottomin">
-<button class="nav active" data-page="home" onclick="showPage('home')"><span>⌂</span>الرئيسية</button>
-<button class="nav" data-page="rooms" onclick="showPage('rooms')"><span>🎙</span>الغرف</button>
-<button class="nav" data-page="profile" onclick="showPage('profile')"><span>♙</span>حسابي</button>
-</div>
+  <div class="bottomin">
+    <button class="nav active" onclick="showPage('homePage')">
+      <span>⌂</span>الرئيسية
+    </button>
+    <button class="nav" onclick="showPage('roomsPage')">
+      <span>🎙️</span>الغرف
+    </button>
+    <button class="nav" onclick="showPage('profilePage')">
+      <span>♙</span>حسابي
+    </button>
+  </div>
 </nav>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script>
-'use strict';
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  sendPasswordResetEmail,
+  onAuthStateChanged,
+  signOut,
+  updateProfile
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-const firebaseConfig={
-apiKey:'AIzaSyBUilG1GIy2-4iSk7J5DkDMCW1HLoB8Us8',
-authDomain:'wisal-live-9b8aa.firebaseapp.com',
-projectId:'wisal-live-9b8aa',
-storageBucket:'wisal-live-9b8aa.firebasestorage.app',
-messagingSenderId:'395824711549',
-appId:'1:395824711549:web:939782bb86ebe560f5ee14',
-measurementId:'G-HDC7LL1LTG'
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  collection,
+  addDoc,
+  deleteDoc,
+  onSnapshot,
+  query,
+  orderBy,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBUilG1GIy2-4iSk7J5DkDMCW1HLoB8Us8",
+  authDomain: "wisal-live-9b8aa.firebaseapp.com",
+  projectId: "wisal-live-9b8aa",
+  storageBucket: "wisal-live-9b8aa.firebasestorage.app",
+  messagingSenderId: "395824711549",
+  appId: "1:395824711549:web:939782bb86ebe560f5ee14",
+  measurementId: "G-HDC7LL1LTG"
 };
 
-let auth,db,currentUser=null,profile={},authMode='login',
-currentRoom=null,chatStop=null,photoData='',localStream=null,
-mySession=null,memberStop=null,signalStop=null,heartbeat=null,
-peers={},remoteSessions={},offered=new Set(),processed=new Set(),
-pendingIce={};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-const $=id=>document.getElementById(id);
-const WISAL_API='https://wisal-live-server.onrender.com';
-let serverIdentity=null;
+const API_URL = "https://wisal-live-server.onrender.com";
+const OWNER_UID = "1E8VRmMs64gGmcM48Nnw8gp5Byr1";
 
-async function syncOwnerStatus(user){
-serverIdentity=null;
-let token=await user.getIdToken();
-const activation=await fetch(WISAL_API+'/api/owner/activate',{
-method:'POST',headers:{Authorization:'Bearer '+token}
-});
-if(activation.ok)token=await user.getIdToken(true);
-const response=await fetch(WISAL_API+'/api/me',{
-headers:{Authorization:'Bearer '+token}
-});
-if(!response.ok)throw new Error('تعذر التحقق من صلاحيات الحساب');
-serverIdentity=await response.json();
+let currentUser = null;
+let currentRoom = null;
+let currentRoomTitle = "";
+let isRoomHost = false;
+let micApproved = false;
+let micManuallyMuted = true;
+let localStream = null;
+let peers = {};
+let memberStop = null;
+let signalStop = null;
+let heartbeat = null;
+let micRequestStop = null;
+let speakerStop = null;
+let ownMicRequestStop = null;
+let chatStop = null;
+let ownMemberStop = null;
+let ownerUsersCache = [];
+
+const $ = id => document.getElementById(id);
+
+function status(id, message) {
+  const el = $(id);
+  if (el) el.textContent = message || "";
 }
 
-function toggleOwnerPanel(){
-if(serverIdentity?.isOwner!==true){
-alert('هذه اللوحة خاصة بمالك التطبيق فقط');return;
-}
-$('ownerPanel').classList.toggle('hidden');
-}
+function showPage(pageId) {
+  document.querySelectorAll(".page").forEach(p => p.classList.add("hidden"));
+  const page = $(pageId);
+  if (page) page.classList.remove("hidden");
 
-function safeText(value){
-return String(value??'');
-}
+  document.querySelectorAll(".tab").forEach(t => {
+    t.classList.toggle("active", t.dataset.page === pageId);
+  });
 
-async function loadOwnerUsers(){
-const status=$('ownerUsersStatus');
-const list=$('ownerUsersList');
-const button=$('loadUsersButton');
-
-if(serverIdentity?.isOwner!==true){
-status.textContent='غير مصرح لك.';
-return;
+  document.querySelectorAll(".nav").forEach((n, i) => {
+    n.classList.toggle("active",
+      (pageId === "homePage" && i === 0) ||
+      (pageId === "roomsPage" && i === 1) ||
+      (pageId === "profilePage" && i === 2)
+    );
+  });
 }
 
-try{
-status.textContent='جارٍ تحميل الأعضاء...';
-button.disabled=true;
-list.replaceChildren();
+window.showPage = showPage;
 
-const token=await auth.currentUser.getIdToken(true);
-const response=await fetch(WISAL_API+'/api/owner/users',{
-headers:{Authorization:'Bearer '+token}
-});
-const data=await response.json();
-
-if(!response.ok)throw new Error(data.error||'تعذر تحميل الأعضاء');
-
-const users=Array.isArray(data)?data:data.users;
-if(!Array.isArray(users))throw new Error('صيغة بيانات الأعضاء غير صحيحة');
-
-if(users.length===0){
-status.textContent='لا يوجد أعضاء لعرضهم حالياً.';
-return;
-}
-
-users.forEach(u=>{
-const uid=safeText(u.uid);
-const isOwner=uid===serverIdentity.uid;
-const level=isOwner?50:Math.max(1,Math.min(50,Number(u.level)||1));
-
-const card=document.createElement('div');
-card.className='ownerUserCard';
-
-const name=document.createElement('b');
-name.textContent=u.displayName||'عضو وصال';
-
-const email=document.createElement('div');
-email.className='userEmail';
-email.textContent=u.email||'بدون بريد إلكتروني';
-
-const levelText=document.createElement('div');
-levelText.className='ownerLevel';
-levelText.textContent=isOwner?'👑 مالك التطبيق · MAX 50':'✦ المستوى '+level+' من 50';
-
-const state=document.createElement('div');
-state.className='muted';
-state.textContent=u.disabled?'الحساب معطل':'الحساب نشط';
-
-card.append(name,email,levelText,state);
-
-if(!isOwner){
-const controls=document.createElement('div');
-controls.className='ownerControls';
-
-const down=document.createElement('button');
-down.className='levelDown';
-down.textContent='− خفض المستوى';
-down.disabled=level<=1;
-
-const up=document.createElement('button');
-up.className='levelUp';
-up.textContent='+ رفع المستوى';
-up.disabled=level>=50;
-
-down.onclick=()=>changeMemberLevel(uid,level-1,down,up);
-up.onclick=()=>changeMemberLevel(uid,level+1,down,up);
-
-controls.append(down,up);
-card.append(controls);
-}
-
-list.append(card);
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => showPage(tab.dataset.page));
 });
 
-status.textContent='عدد الحسابات المعروضة: '+users.length+
-(users.length>=100?' · قد توجد حسابات أخرى بعد أول 100 حساب.':'');
-
-}catch(e){
-status.textContent=e.message||'حدث خطأ أثناء تحميل الأعضاء';
-}finally{
-button.disabled=false;
-}
+function roomControlRef(roomId) {
+  return doc(db, "voiceRooms", roomId, "roomControl", "main");
 }
 
-async function changeMemberLevel(uid,newLevel,btn1,btn2){
-if(serverIdentity?.isOwner!==true){
-alert('هذه الصلاحية للمالك فقط');return;
-}
-if(!uid||uid===serverIdentity.uid){
-alert('لا يمكن تغيير مستوى مالك التطبيق');return;
-}
-if(!Number.isInteger(newLevel)||newLevel<1||newLevel>50){
-alert('المستوى يجب أن يكون بين 1 و50');return;
+function userRef(uid) {
+  return doc(db, "users", uid);
 }
 
-try{
-btn1.disabled=true;
-btn2.disabled=true;
-$('ownerUsersStatus').textContent='جارٍ تحديث المستوى...';
-
-const token=await auth.currentUser.getIdToken(true);
-const response=await fetch(
-WISAL_API+'/api/owner/users/'+encodeURIComponent(uid)+'/level',
-{
-method:'POST',
-headers:{
-Authorization:'Bearer '+token,
-'Content-Type':'application/json'
-},
-body:JSON.stringify({level:newLevel})
-}
-);
-const data=await response.json();
-
-if(!response.ok)throw new Error(data.error||'تعذر تحديث المستوى');
-
-$('ownerUsersStatus').textContent='تم تحديث المستوى إلى '+newLevel+' بنجاح.';
-await loadOwnerUsers();
-}catch(e){
-alert(e.message||'حدث خطأ أثناء تحديث المستوى');
-btn1.disabled=false;
-btn2.disabled=false;
-}
+async function getIdToken() {
+  if (!currentUser) throw new Error("يجب تسجيل الدخول أولاً");
+  return await currentUser.getIdToken();
 }
 
-const fallbackPhoto='data:image/svg+xml;charset=UTF-8,'+
-encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="100%" height="100%" rx="25" fill="#292333"/><text x="50%" y="58%" font-size="55" text-anchor="middle" fill="#e8c477">♛</text></svg>');
+async function apiRequest(path, method = "GET", body = null) {
+  const token = await getIdToken();
+  const response = await fetch(API_URL + path, {
+    method,
+    headers: {
+      "Authorization": "Bearer " + token,
+      "Content-Type": "application/json"
+    },
+    body: body ? JSON.stringify(body) : undefined
+  });
 
-try{
-if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
-auth=firebase.auth();
-db=firebase.firestore();
-}catch(e){
-$('authStatus').textContent='تعذر تهيئة Firebase: '+e.message;
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || data.message || "تعذر تنفيذ الطلب");
+  }
+  return data;
 }
 
-function setStatus(id,msg){$(id).textContent=msg||''}
+async function loadUserProfile(user) {
+  const ref = userRef(user.uid);
+  const snap = await getDoc(ref);
 
-function explainError(e){
-const c=e&&e.code||'';
-const map={
-'auth/email-already-in-use':'هذا البريد مسجل مسبقاً.',
-'auth/invalid-email':'صيغة البريد الإلكتروني غير صحيحة.',
-'auth/weak-password':'كلمة المرور ضعيفة؛ استخدم 6 أحرف على الأقل.',
-'auth/user-not-found':'لا يوجد حساب بهذا البريد.',
-'auth/wrong-password':'كلمة المرور غير صحيحة.',
-'auth/invalid-credential':'بيانات الدخول غير صحيحة.',
-'auth/too-many-requests':'محاولات كثيرة؛ انتظر قليلاً ثم حاول.',
-'auth/api-key-not-valid':'مفتاح Firebase غير صحيح أو غير مسموح.',
-'permission-denied':'قواعد Firestore لا تسمح بهذه العملية.',
-'unavailable':'الاتصال بالخدمة غير متاح؛ تحقق من الإنترنت.'
+  if (!snap.exists()) {
+    await setDoc(ref, {
+      uid: user.uid,
+      name: user.displayName || "عضو جديد",
+      email: user.email || "",
+      coins: 500,
+      level: 1,
+      createdAt: serverTimestamp()
+    });
+  }
+
+  const fresh = await getDoc(ref);
+  const data = fresh.data() || {};
+
+  $("userName").textContent = data.name || user.displayName || "عضو وصال";
+  $("userEmail").textContent = user.email || "";
+  $("editName").value = data.name || user.displayName || "";
+  $("coinBalance").textContent = Number(data.coins ?? 500);
+  $("userLevel").textContent = "المستوى " + Number(data.level || 1);
+
+  const isOwner = user.uid === OWNER_UID;
+  $("ownerBadge").classList.toggle("hidden", !isOwner);
+  $("ownerPanel").classList.toggle("hidden", !isOwner);
+
+  if (isOwner) {
+    $("userLevel").textContent = "MAX";
+  }
+}
+
+async function activateOwner() {
+  if (!currentUser || currentUser.uid !== OWNER_UID) return;
+  try {
+    await apiRequest("/api/owner/activate", "POST", {});
+  } catch (error) {
+    console.warn("Owner activation:", error.message);
+  }
+}
+
+onAuthStateChanged(auth, async user => {
+  currentUser = user;
+
+  if (user) {
+    $("authView").classList.add("hidden");
+    $("appView").classList.remove("hidden");
+    $("bottomNav").classList.remove("hidden");
+
+    try {
+      await loadUserProfile(user);
+      await activateOwner();
+      showPage("homePage");
+    } catch (error) {
+      alert("تعذر تحميل الحساب: " + error.message);
+    }
+  } else {
+    $("authView").classList.remove("hidden");
+    $("appView").classList.add("hidden");
+    $("bottomNav").classList.add("hidden");
+    showPage("homePage");
+  }
+});
+
+$("loginBtn").onclick = async () => {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  if (!email || !password) return status("authStatus", "أدخل البريد وكلمة المرور");
+
+  try {
+    $("loginBtn").disabled = true;
+    status("authStatus", "جارٍ تسجيل الدخول...");
+    await signInWithEmailAndPassword(auth, email, password);
+    status("authStatus", "تم تسجيل الدخول");
+  } catch (error) {
+    status("authStatus", error.message);
+  } finally {
+    $("loginBtn").disabled = false;
+  }
 };
-return map[c]||e.message||'حدث خطأ غير معروف.';
-}
 
-function getWisalTier(level){
-const n=Math.max(1,Math.min(50,Number(level)||1));
-if(n<=5)return {name:'برونزي',a:'#b87943',b:'#f2c08a'};
-if(n<=10)return {name:'فضي',a:'#9aa7b8',b:'#f4f7ff'};
-if(n<=15)return {name:'ذهبي',a:'#d5a72e',b:'#fff0a6'};
-if(n<=20)return {name:'زمردي',a:'#168b69',b:'#8ff2c7'};
-if(n<=25)return {name:'ياقوتي',a:'#b52d50',b:'#ff9bb2'};
-if(n<=30)return {name:'ألماسي',a:'#55b9d8',b:'#d9fbff'};
-if(n<=35)return {name:'ملكي بنفسجي',a:'#8750c9',b:'#e0b8ff'};
-if(n<=40)return {name:'أسطوري',a:'#df5c35',b:'#ffd08b'};
-if(n<=45)return {name:'إمبراطوري',a:'#d2a12b',b:'#fff1bd'};
-if(n<50)return {name:'ملك الملوك',a:'#e0bd55',b:'#fff5c8'};
-return {name:'أسطورة وصال',a:'#f1d36b',b:'#ffffff'};
-}
+$("signupBtn").onclick = async () => {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  if (!email || password.length < 6) {
+    return status("authStatus", "أدخل بريدًا صحيحًا وكلمة مرور من 6 أحرف على الأقل");
+  }
 
-function makeWisalFrame(level){
-const n=Math.max(1,Math.min(50,Number(level)||1));
-const tier=getWisalTier(n);
-const {a,b}=tier;
-const points=5+(n%6);
-let gems='';
-for(let i=0;i<points;i++){
-const angle=(Math.PI*2*i)/points;
-const x=60+Math.cos(angle)*49;
-const y=60+Math.sin(angle)*49;
-gems+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${3+(n%3)}" fill="${b}" stroke="${a}" stroke-width="1.5"/>`;
-}
-const crownHeight=8+(n%8);
-const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
-<defs><linearGradient id="frameGradient" x1="0" y1="0" x2="1" y2="1">
-<stop stop-color="${b}"/><stop offset=".5" stop-color="${a}"/><stop offset="1" stop-color="#21172b"/>
-</linearGradient></defs>
-<rect x="7" y="12" width="106" height="100" rx="${20+n%12}" fill="none" stroke="url(#frameGradient)" stroke-width="${4+n%3}"/>
-<rect x="13" y="18" width="94" height="88" rx="18" fill="none" stroke="${b}" stroke-width="1.5" stroke-dasharray="${2+n%5} 3"/>
-${gems}
-<path d="M37 18 L45 ${crownHeight} L60 17 L75 ${crownHeight} L83 18" fill="none" stroke="${b}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="60" cy="${crownHeight}" r="4" fill="${b}"/>
-<path d="M43 103 L60 115 L77 103" fill="none" stroke="${a}" stroke-width="3"/>
-<path d="M48 9 L60 2 L72 9" fill="none" stroke="${b}" stroke-width="2"/>
-</svg>`;
-return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
-}
-
-function updateProfileUI(){
-const name=profile.displayName||'عضو وصال';
-const photo=profile.photo||fallbackPhoto;
-const isOwner=serverIdentity?.isOwner===true;
-const level=isOwner?50:Math.max(1,Math.min(50,Number(profile.level)||1));
-const tier=getWisalTier(level);
-
-['homePhoto','profilePhoto'].forEach(id=>$(id).src=photo);
-$('homeFrame').src=makeWisalFrame(level);
-$('profileFrame').src=makeWisalFrame(level);
-$('homeName').textContent=name;
-$('profileNamePreview').textContent=name;
-$('homeLevel').textContent='✦ المستوى '+level+' · '+tier.name;
-$('profileLevel').textContent='✦ المستوى '+level+' · '+tier.name;
-$('homeLevel').style.setProperty('--frame-b',tier.b);
-$('profileLevel').style.setProperty('--frame-b',tier.b);
-
-$('homeOwnerBadge').classList.toggle('hidden',!isOwner);
-$('profileOwnerBadge').classList.toggle('hidden',!isOwner);
-$('ownerPanelButton').classList.toggle('hidden',!isOwner);
-if(!isOwner)$('ownerPanel').classList.add('hidden');
-
-$('displayName').value=name;
-$('homeEmail').textContent=currentUser.email||'';
-$('profileEmail').textContent=currentUser.email||'';
-$('homeCoins').textContent=profile.coins??500;
-$('profileCoins').textContent=profile.coins??500;
-}
-
-function switchAuthMode(){
-authMode=authMode==='login'?'signup':'login';
-$('authTitle').textContent=authMode==='login'?'تسجيل الدخول':'إنشاء حساب جديد';
-$('authSubmit').textContent=authMode==='login'?'تسجيل الدخول':'إنشاء حساب';
-$('switchAuth').textContent=authMode==='login'?'إنشاء حساب جديد':'لدي حساب بالفعل';
-$('password').autocomplete=authMode==='login'?'current-password':'new-password';
-setStatus('authStatus','');
-}
-
-async function submitAuth(){
-if(!auth)return;
-const email=$('email').value.trim(),password=$('password').value;
-if(!email||password.length<6){
-setStatus('authStatus','أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل.');return;
-}
-const btn=$('authSubmit');btn.disabled=true;
-setStatus('authStatus','جارٍ تنفيذ الطلب...');
-try{
-if(authMode==='signup')await auth.createUserWithEmailAndPassword(email,password);
-else await auth.signInWithEmailAndPassword(email,password);
-setStatus('authStatus','تم بنجاح.');
-}catch(e){setStatus('authStatus',explainError(e))}
-finally{btn.disabled=false}
-}
-
-async function resetPassword(){
-if(!auth)return;
-const email=$('email').value.trim();
-if(!email){setStatus('authStatus','اكتب بريدك الإلكتروني أولاً.');return}
-try{
-await auth.sendPasswordResetEmail(email);
-setStatus('authStatus','أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك.');
-}catch(e){setStatus('authStatus',explainError(e))}
-}
-
-async function ensureProfile(user){
-const ref=db.collection('users').doc(user.uid);
-const snap=await ref.get();
-if(!snap.exists){
-await ref.set({
-uid:user.uid,email:user.email||'',
-displayName:(user.email||'عضو وصال').split('@')[0],
-photo:'',coins:500,level:1,
-createdAt:firebase.firestore.FieldValue.serverTimestamp()
-});
-}
-await ref.set({
-email:user.email||'',
-lastLoginAt:firebase.firestore.FieldValue.serverTimestamp()
-},{merge:true});
-return (await ref.get()).data()||{};
-}
-
-function showPage(name){
-if(currentRoom)return;
-document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
-$('page-'+name).classList.remove('hidden');
-document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
-}
-
-$('photoFile').addEventListener('change',e=>{
-const file=e.target.files&&e.target.files[0];
-if(!file)return;
-if(!file.type.startsWith('image/')||file.size>1024*1024){
-setStatus('profileStatus','اختر صورة بصيغة صورة وحجم أقل من 1 ميغابايت.');
-e.target.value='';return;
-}
-const reader=new FileReader();
-reader.onload=ev=>{
-const img=new Image();
-img.onload=()=>{
-const canvas=document.createElement('canvas');
-const scale=Math.min(1,300/Math.max(img.width,img.height));
-canvas.width=Math.round(img.width*scale);
-canvas.height=Math.round(img.height*scale);
-canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-photoData=canvas.toDataURL('image/jpeg',.72);
-$('profilePhoto').src=photoData;
+  try {
+    $("signupBtn").disabled = true;
+    status("authStatus", "جارٍ إنشاء الحساب...");
+    await createUserWithEmailAndPassword(auth, email, password);
+    status("authStatus", "تم إنشاء الحساب");
+  } catch (error) {
+    status("authStatus", error.message);
+  } finally {
+    $("signupBtn").disabled = false;
+  }
 };
-img.onerror=()=>setStatus('profileStatus','تعذر قراءة الصورة.');
-img.src=ev.target.result;
+
+$("resetBtn").onclick = async () => {
+  const email = $("email").value.trim();
+  if (!email) return status("authStatus", "اكتب بريدك الإلكتروني أولاً");
+
+  try {
+    await sendPasswordResetEmail(auth, email);
+    status("authStatus", "تم إرسال رابط إعادة تعيين كلمة المرور");
+  } catch (error) {
+    status("authStatus", error.message);
+  }
 };
-reader.readAsDataURL(file);
-});
 
-async function saveProfile(){
-if(!currentUser)return;
-const name=$('displayName').value.trim();
-if(name.length<2){
-setStatus('profileStatus','الاسم يجب أن يتكون من حرفين على الأقل.');return;
-}
-try{
-const data={displayName:name};
-if(photoData)data.photo=photoData;
-await db.collection('users').doc(currentUser.uid).set(data,{merge:true});
-profile={...profile,...data};
-photoData='';$('photoFile').value='';
-updateProfileUI();
-setStatus('profileStatus','تم حفظ الملف الشخصي بنجاح.');
-}catch(e){setStatus('profileStatus',explainError(e))}
-}
-
-function enterRoom(id,title){
-if(currentRoom)return;
-currentRoom=id;
-$('page-home').classList.add('hidden');
-$('page-rooms').classList.add('hidden');
-$('page-profile').classList.add('hidden');
-document.querySelector('.tabs').classList.add('hidden');
-$('roomView').classList.remove('hidden');
-$('roomHeading').textContent=title;
-$('messages').replaceChildren();
-setStatus('chatStatus','');
-
-chatStop=db.collection('rooms').doc(id).collection('messages')
-.orderBy('createdAt','asc').limitToLast(100).onSnapshot(s=>{
-const box=$('messages');box.replaceChildren();
-s.forEach(d=>{
-const m=d.data(),item=document.createElement('div');
-const b=document.createElement('strong'),p=document.createElement('p');
-item.className='bubble'+(m.senderUid===currentUser.uid?' mine':'');
-b.textContent=m.senderName||'عضو';
-p.textContent=m.text||'';
-item.append(b,p);box.append(item);
-});
-box.scrollTop=box.scrollHeight;
-},e=>setStatus('chatStatus',explainError(e)));
-}
-
-async function sendMessage(){
-const input=$('chatInput'),text=input.value.trim();
-if(!text||!currentRoom||!currentUser)return;
-try{
-await db.collection('rooms').doc(currentRoom).collection('messages').add({
-text,senderUid:currentUser.uid,
-senderName:profile.displayName||'عضو وصال',
-createdAt:firebase.firestore.FieldValue.serverTimestamp()
-});
-input.value='';setStatus('chatStatus','');
-}catch(e){setStatus('chatStatus',explainError(e))}
-}
-$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendMessage()});
-
-const rtcConfig={
-iceServers:[
-{urls:'stun:stun.l.google.com:19302'},
-{urls:'stun:stun1.l.google.com:19302'}
-]
+$("logoutBtn").onclick = async () => {
+  if (currentRoom) await stopVoice();
+  await signOut(auth);
 };
-const membersRef=()=>db.collection('voiceRooms').doc(currentRoom).collection('members');
-const signalsRef=()=>db.collection('voiceRooms').doc(currentRoom).collection('signals');
 
-async function sendSignal(to,toSession,type,data){
-await signalsRef().add({
-from:currentUser.uid,to,toSession,fromSession:mySession,
-type,data,createdAt:firebase.firestore.FieldValue.serverTimestamp()
-});
-}
+$("saveProfileBtn").onclick = async () => {
+  if (!currentUser) return;
 
-function peerFor(uid,session){
-if(peers[uid]&&remoteSessions[uid]===session)return peers[uid];
-if(peers[uid])peers[uid].close();
-remoteSessions[uid]=session;pendingIce[uid]=[];
-const pc=new RTCPeerConnection(rtcConfig);
-peers[uid]=pc;
-localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
-pc.onicecandidate=e=>{
-if(e.candidate)sendSignal(uid,session,'candidate',e.candidate.toJSON()).catch(console.error);
+  const name = $("editName").value.trim();
+  if (name.length < 2) return status("profileStatus", "الاسم يجب أن يكون حرفين على الأقل");
+
+  try {
+    await updateProfile(currentUser, { displayName: name });
+    await updateDoc(userRef(currentUser.uid), { name });
+    $("userName").textContent = name;
+    status("profileStatus", "تم حفظ الاسم بنجاح");
+  } catch (error) {
+    status("profileStatus", error.message);
+  }
 };
-pc.ontrack=e=>{
-let audio=$('audio_'+uid);
-if(!audio){
-audio=document.createElement('audio');
-audio.id='audio_'+uid;audio.autoplay=true;audio.playsInline=true;
-document.body.append(audio);
+  async function loadOwnerUsers() {
+  const box = $("ownerUsers");
+  box.innerHTML = '<p class="muted">جارٍ تحميل الأعضاء...</p>';
+
+  try {
+    const data = await apiRequest("/api/owner/users");
+    const users = data.users || [];
+    ownerUsersCache = users;
+
+    if (!users.length) {
+      box.innerHTML = '<p class="muted">لا يوجد أعضاء لعرضهم.</p>';
+      return;
+    }
+
+    box.innerHTML = "";
+
+    users.forEach(user => {
+      const card = document.createElement("div");
+      card.className = "ownerUserCard";
+
+      const email = document.createElement("div");
+      email.className = "userEmail";
+      email.textContent = user.email || "بدون بريد";
+
+      const uid = document.createElement("div");
+      uid.className = "userUid";
+      uid.textContent = user.uid || "";
+
+      const level = document.createElement("div");
+      level.className = "ownerLevel";
+      level.textContent = "المستوى الحالي: " + Number(user.level || 1);
+
+      const controls = document.createElement("div");
+      controls.className = "ownerControls";
+
+      const down = document.createElement("button");
+      down.className = "levelDown";
+      down.textContent = "− خفض المستوى";
+
+      const up = document.createElement("button");
+      up.className = "levelUp";
+      up.textContent = "+ رفع المستوى";
+
+      down.onclick = () => changeMemberLevel(user.uid, -1);
+      up.onclick = () => changeMemberLevel(user.uid, 1);
+
+      controls.append(down, up);
+      card.append(email, uid, level, controls);
+      box.appendChild(card);
+    });
+  } catch (error) {
+    box.innerHTML = "";
+    status("profileStatus", "تعذر تحميل الأعضاء: " + error.message);
+  }
 }
-audio.srcObject=e.streams[0];
-audio.play().catch(()=>setStatus('voiceStatus','اضغط على الشاشة للسماح بتشغيل الصوت.'));
+
+async function changeMemberLevel(uid, change) {
+  if (!uid || uid === OWNER_UID) return;
+
+  const user = ownerUsersCache.find(item => item.uid === uid);
+  if (!user) return;
+
+  const currentLevel = Number(user.level || 1);
+  const newLevel = Math.max(1, Math.min(50, currentLevel + change));
+
+  if (newLevel === currentLevel) return;
+
+  try {
+    await apiRequest("/api/owner/users/" + encodeURIComponent(uid) + "/level", "POST", {
+      level: newLevel
+    });
+
+    user.level = newLevel;
+    await loadOwnerUsers();
+  } catch (error) {
+    alert("تعذر تعديل المستوى: " + error.message);
+  }
+}
+
+$("loadUsersBtn").onclick = loadOwnerUsers;
+
+const roomNames = {
+  friends: "سهرة الأصدقاء",
+  music: "نغمات وذكريات"
 };
-pc.onconnectionstatechange=()=>{
-if(currentRoom)setStatus('voiceStatus','حالة الاتصال: '+pc.connectionState);
+
+window.enterRoom = async function(roomId) {
+  if (!currentUser) return;
+
+  if (currentRoom) {
+    await stopVoice();
+  }
+
+  currentRoom = roomId;
+  currentRoomTitle = roomNames[roomId] || "الغرفة الصوتية";
+
+  $("roomTitle").textContent = currentRoomTitle;
+  $("voiceStatus").textContent = "جارٍ الانضمام إلى الغرفة...";
+  $("micStatus").textContent = "يمكنك الاستماع وطلب المايك من المضيف.";
+  $("requestMicBtn").disabled = false;
+  $("requestMicBtn").textContent = "طلب المايك";
+  $("toggleMicBtn").disabled = true;
+  $("toggleMicBtn").textContent = "تشغيل الميكروفون";
+  $("hostRequests").innerHTML = "";
+  $("speakersList").innerHTML = "";
+  $("roomMembers").innerHTML = "";
+  $("chatMessages").innerHTML = "";
+
+  showPage("roomPage");
+
+  try {
+    await startVoice();
+    listenRoomChat();
+  } catch (error) {
+    $("voiceStatus").textContent = "تعذر الانضمام: " + error.message;
+  }
 };
-return pc;
+
+function listenRoomChat() {
+  if (chatStop) {
+    chatStop();
+    chatStop = null;
+  }
+
+  const messagesRef = collection(db, "rooms", currentRoom, "messages");
+  const messagesQuery = query(messagesRef, orderBy("createdAt", "asc"));
+
+  chatStop = onSnapshot(messagesQuery, snapshot => {
+    const box = $("chatMessages");
+    box.innerHTML = "";
+
+    snapshot.forEach(messageDoc => {
+      const data = messageDoc.data();
+      const bubble = document.createElement("div");
+      bubble.className = "bubble" +
+        (data.senderUid === currentUser.uid ? " mine" : "");
+
+      const name = document.createElement("strong");
+      name.textContent = data.senderName || "عضو وصال";
+
+      const message = document.createElement("p");
+      message.textContent = data.text || "";
+
+      bubble.append(name, message);
+      box.appendChild(bubble);
+    });
+
+    box.scrollTop = box.scrollHeight;
+  }, error => {
+    status("chatStatus", "تعذر تحميل الدردشة: " + error.message);
+  });
 }
 
-async function drainIce(uid){
-const pc=peers[uid];
-if(!pc||!pc.remoteDescription)return;
-for(const c of pendingIce[uid]||[]){
-try{await pc.addIceCandidate(new RTCIceCandidate(c))}
-catch(e){console.warn(e)}
-}
-pendingIce[uid]=[];
+async function sendRoomMessage() {
+  if (!currentUser || !currentRoom) return;
+
+  const input = $("chatInput");
+  const message = input.value.trim();
+
+  if (!message) return;
+
+  try {
+    await addDoc(collection(db, "rooms", currentRoom, "messages"), {
+      senderUid: currentUser.uid,
+      senderName: currentUser.displayName || $("userName").textContent,
+      text: message,
+      createdAt: serverTimestamp()
+    });
+
+    input.value = "";
+    status("chatStatus", "");
+  } catch (error) {
+    status("chatStatus", "تعذر إرسال الرسالة: " + error.message);
+  }
 }
 
-async function handleSignal(doc){
-if(processed.has(doc.id))return;
-const s=doc.data();
-if(s.to!==currentUser.uid||s.toSession!==mySession||s.from===currentUser.uid)return;
-const remote=remoteSessions[s.from];
-if(!remote||remote!==s.fromSession)return;
-processed.add(doc.id);
-try{
-const pc=peerFor(s.from,s.fromSession);
-if(s.type==='offer'){
-await pc.setRemoteDescription(new RTCSessionDescription(s.data));
-await drainIce(s.from);
-const answer=await pc.createAnswer();
-await pc.setLocalDescription(answer);
-await sendSignal(s.from,s.fromSession,'answer',{type:answer.type,sdp:answer.sdp});
-}else if(s.type==='answer'){
-if(!pc.remoteDescription){
-await pc.setRemoteDescription(new RTCSessionDescription(s.data));
-await drainIce(s.from);
-}
-}else if(s.type==='candidate'){
-if(pc.remoteDescription)await pc.addIceCandidate(new RTCIceCandidate(s.data));
-else pendingIce[s.from].push(s.data);
-}
-await doc.ref.delete();
-}catch(e){
-console.error(e);
-setStatus('voiceStatus','تعذر إكمال الاتصال: '+explainError(e));
-}
-}
+$("sendChatBtn").onclick = sendRoomMessage;
 
-async function startVoice(){
-if(!currentUser||!currentRoom||localStream)return;
-if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-setStatus('voiceStatus','المتصفح لا يدعم الميكروفون أو أن الموقع ليس عبر HTTPS.');return;
-}
-setStatus('voiceStatus','بانتظار إذن الميكروفون...');
-try{
-localStream=await navigator.mediaDevices.getUserMedia({
-audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},
-video:false
+$("chatInput").addEventListener("keydown", event => {
+  if (event.key === "Enter") sendRoomMessage();
 });
-mySession=Date.now().toString(36)+'_'+Math.random().toString(36).slice(2);
-await membersRef().doc(currentUser.uid).set({
-uid:currentUser.uid,name:profile.displayName||'عضو وصال',
-sessionId:mySession,
-joinedAt:firebase.firestore.FieldValue.serverTimestamp(),
-lastSeen:firebase.firestore.FieldValue.serverTimestamp()
-});
-$('voiceButton').textContent='أنت متصل بالصوت';
-$('voiceButton').disabled=true;
-$('micToggle').disabled=false;
+  async function ensureRoomHost() {
+  const controlRef = roomControlRef(currentRoom);
+  const controlSnap = await getDoc(controlRef);
 
-memberStop=membersRef().onSnapshot(async snap=>{
-const active={};
-snap.forEach(d=>{
-if(d.id!==currentUser.uid&&d.data().sessionId)active[d.id]=d.data();
-});
-const list=$('membersList');list.replaceChildren();
-const self=document.createElement('div');
-self.className='member';self.textContent='🎙️ أنت داخل الغرفة';list.append(self);
-Object.entries(active).forEach(([uid,m])=>{
-const el=document.createElement('div');
-el.className='member';el.textContent='👤 '+(m.name||'عضو');list.append(el);
-});
-for(const uid of Object.keys(peers)){
-if(!active[uid]||remoteSessions[uid]!==active[uid].sessionId){
-peers[uid].close();delete peers[uid];delete remoteSessions[uid];
-delete pendingIce[uid];offered.delete(uid);
-const a=$('audio_'+uid);if(a)a.remove();
-}
-}
-for(const [uid,m] of Object.entries(active)){
-peerFor(uid,m.sessionId);
-if(currentUser.uid<uid&&!offered.has(uid)){
-offered.add(uid);
-try{
-const pc=peers[uid],offer=await pc.createOffer();
-await pc.setLocalDescription(offer);
-await sendSignal(uid,m.sessionId,'offer',{type:offer.type,sdp:offer.sdp});
-}catch(e){
-offered.delete(uid);
-setStatus('voiceStatus','تعذر بدء الاتصال: '+explainError(e));
-}
-}
-}
-});
+  if (!controlSnap.exists()) {
+    try {
+      await setDoc(controlRef, {
+        hostUid: currentUser.uid,
+        hostName: currentUser.displayName || "مضيف الغرفة",
+        createdAt: serverTimestamp()
+      });
+    } catch (error) {
+      console.warn("تعذر إنشاء المضيف:", error);
+    }
+  }
 
-signalStop=signalsRef().where('to','==',currentUser.uid).onSnapshot(s=>{
-s.docChanges().forEach(change=>{
-if(change.type==='added')handleSignal(change.doc);
-});
-});
+  const freshControl = await getDoc(controlRef);
+  const control = freshControl.data() || {};
 
-heartbeat=setInterval(()=>{
-membersRef().doc(currentUser.uid).update({
-lastSeen:firebase.firestore.FieldValue.serverTimestamp()
-}).catch(console.warn);
-},20000);
+  isRoomHost = control.hostUid === currentUser.uid;
+  micApproved = isRoomHost;
 
-setStatus('voiceStatus','الميكروفون يعمل. بانتظار بقية الأعضاء...');
-}catch(e){
-setStatus('voiceStatus','تعذر تشغيل البث: '+explainError(e));
-await stopVoice();
-}
+  if (isRoomHost) {
+    await setDoc(
+      doc(db, "voiceRooms", currentRoom, "speakers", currentUser.uid),
+      {
+        uid: currentUser.uid,
+        name: currentUser.displayName || "المضيف",
+        approvedAt: serverTimestamp()
+      }
+    );
+  }
 }
 
-function toggleMic(){
-if(!localStream)return;
-const track=localStream.getAudioTracks()[0];
-if(!track)return;
-track.enabled=!track.enabled;
-$('micToggle').textContent=track.enabled?'إيقاف الميكروفون':'تشغيل الميكروفون';
+function syncMicPermission() {
+  const track = localStream?.getAudioTracks()?.[0];
+
+  if (track) {
+    track.enabled = !!micApproved && !micManuallyMuted;
+  }
+
+  $("toggleMicBtn").disabled = !micApproved;
+  $("toggleMicBtn").textContent =
+    micManuallyMuted ? "تشغيل الميكروفون" : "إيقاف الميكروفون";
+
+  $("requestMicBtn").classList.toggle("hidden", isRoomHost || micApproved);
+
+  if (isRoomHost) {
+    status("micStatus", "أنت مضيف الغرفة وتملك صلاحية المايك.");
+  } else if (micApproved) {
+    status("micStatus", "تمت الموافقة على المايك. يمكنك تشغيله.");
+  } else {
+    status("micStatus", "يمكنك الاستماع وطلب المايك من المضيف.");
+  }
 }
 
-async function stopVoice(){
-if(heartbeat){clearInterval(heartbeat);heartbeat=null}
-if(memberStop){memberStop();memberStop=null}
-if(signalStop){signalStop();signalStop=null}
-Object.values(peers).forEach(p=>p.close());
-Object.keys(peers).forEach(uid=>{
-const a=$('audio_'+uid);if(a)a.remove();
-});
-peers={};remoteSessions={};pendingIce={};
-offered.clear();processed.clear();
-if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}
-if(currentUser&&currentRoom&&mySession){
-try{await membersRef().doc(currentUser.uid).delete()}
-catch(e){console.warn(e)}
-}
-mySession=null;
-$('voiceButton').disabled=false;
-$('voiceButton').textContent='🎙️ الانضمام بالصوت';
-$('micToggle').disabled=true;
-$('micToggle').textContent='إيقاف الميكروفون';
-$('membersList').replaceChildren();
+async function requestMic() {
+  if (!currentUser || !currentRoom || isRoomHost || micApproved) return;
+
+  try {
+    await setDoc(
+      doc(db, "voiceRooms", currentRoom, "micRequests", currentUser.uid),
+      {
+        uid: currentUser.uid,
+        name: currentUser.displayName || "عضو وصال",
+        status: "pending",
+        createdAt: serverTimestamp()
+      }
+    );
+
+    $("requestMicBtn").disabled = true;
+    $("requestMicBtn").textContent = "تم إرسال الطلب";
+    status("micStatus", "طلبك قيد انتظار موافقة المضيف.");
+  } catch (error) {
+    status("micStatus", "تعذر إرسال الطلب: " + error.message);
+  }
 }
 
-async function leaveRoom(){
-await stopVoice();
-if(chatStop){chatStop();chatStop=null}
-currentRoom=null;
-$('roomView').classList.add('hidden');
-document.querySelector('.tabs').classList.remove('hidden');
-showPage('rooms');
+async function approveMic(uid) {
+  if (!isRoomHost || !uid) return;
+
+  try {
+    await setDoc(
+      doc(db, "voiceRooms", currentRoom, "speakers", uid),
+      {
+        uid,
+        approvedAt: serverTimestamp()
+      }
+    );
+
+    await updateDoc(
+      doc(db, "voiceRooms", currentRoom, "micRequests", uid),
+      { status: "approved" }
+    );
+  } catch (error) {
+    alert("تعذرت الموافقة: " + error.message);
+  }
 }
 
-async function leaveRoomIfNeeded(){
-if(currentRoom)await leaveRoom();
-else await stopVoice();
+async function denyMic(uid) {
+  if (!isRoomHost || !uid) return;
+
+  try {
+    await updateDoc(
+      doc(db, "voiceRooms", currentRoom, "micRequests", uid),
+      { status: "denied" }
+    );
+  } catch (error) {
+    alert("تعذر رفض الطلب: " + error.message);
+  }
 }
 
-async function logout(){
-await leaveRoomIfNeeded();
-try{await auth.signOut()}
-catch(e){setStatus('authStatus',explainError(e))}
+async function lowerSpeaker(uid) {
+  if (!isRoomHost || !uid || uid === currentUser.uid) return;
+
+  try {
+    await deleteDoc(
+      doc(db, "voiceRooms", currentRoom, "speakers", uid)
+    );
+
+    const requestRef = doc(
+      db, "voiceRooms", currentRoom, "micRequests", uid
+    );
+
+    const requestSnap = await getDoc(requestRef);
+    if (requestSnap.exists()) {
+      await updateDoc(requestRef, { status: "lowered" });
+    }
+  } catch (error) {
+    alert("تعذر إنزال العضو: " + error.message);
+  }
 }
 
-auth&&auth.onAuthStateChanged(async user=>{
-currentUser=user;
-$('authView').classList.toggle('hidden',!!user);
-$('appView').classList.toggle('hidden',!user);
-$('bottomNav').classList.toggle('hidden',!user);
+function listenMicSystem() {
+  if (micRequestStop) micRequestStop();
+  if (speakerStop) speakerStop();
+  if (ownMicRequestStop) ownMicRequestStop();
 
-if(!user){
-if(currentRoom)await leaveRoomIfNeeded();
-serverIdentity=null;profile={};
-return;
+  const requestsRef = collection(
+    db, "voiceRooms", currentRoom, "micRequests"
+  );
+
+  const speakersRef = collection(
+    db, "voiceRooms", currentRoom, "speakers"
+  );
+
+  if (isRoomHost) {
+    micRequestStop = onSnapshot(requestsRef, snapshot => {
+      const box = $("hostRequests");
+      box.innerHTML = "<h3>طلبات المايك</h3>";
+
+      snapshot.forEach(item => {
+        const data = item.data();
+        if (data.status !== "pending") return;
+
+        const row = document.createElement("div");
+        row.className = "micRequest";
+
+        const name = document.createElement("span");
+        name.textContent = data.name || item.id;
+
+        const actions = document.createElement("div");
+
+        const approve = document.createElement("button");
+        approve.textContent = "موافقة";
+        approve.onclick = () => approveMic(item.id);
+
+        const deny = document.createElement("button");
+        deny.className = "deny";
+        deny.textContent = "رفض";
+        deny.onclick = () => denyMic(item.id);
+
+        actions.append(approve, deny);
+        row.append(name, actions);
+        box.appendChild(row);
+      });
+    });
+  } else {
+    ownMicRequestStop = onSnapshot(
+      doc(db, "voiceRooms", currentRoom, "micRequests", currentUser.uid),
+      snapshot => {
+        if (!snapshot.exists()) {
+          $("requestMicBtn").disabled = false;
+          $("requestMicBtn").textContent = "طلب المايك";
+          return;
+        }
+
+        const state = snapshot.data().status;
+
+        if (state === "pending") {
+          $("requestMicBtn").disabled = true;
+          $("requestMicBtn").textContent = "طلبك قيد الانتظار";
+        } else if (state === "denied" || state === "lowered") {
+          $("requestMicBtn").disabled = false;
+          $("requestMicBtn").textContent = "طلب المايك مجدداً";
+        }
+      }
+    );
+  }
+
+  speakerStop = onSnapshot(speakersRef, snapshot => {
+    const box = $("speakersList");
+    box.innerHTML = "<h3>المتحدثون على المايك</h3>";
+
+    let myApproval = false;
+
+    snapshot.forEach(item => {
+      const data = item.data();
+      const uid = item.id;
+
+      if (uid === currentUser.uid) myApproval = true;
+
+      const row = document.createElement("div");
+      row.className = "micRequest";
+
+      const name = document.createElement("span");
+      name.textContent =
+        (data.name || (uid === currentUser.uid ? "أنت" : "عضو")) +
+        (uid === currentUser.uid ? " • أنت" : "");
+
+      row.appendChild(name);
+
+      if (isRoomHost && uid !== currentUser.uid) {
+        const lower = document.createElement("button");
+        lower.className = "deny";
+        lower.textContent = "إنزال";
+        lower.onclick = () => lowerSpeaker(uid);
+        row.appendChild(lower);
+      }
+
+      box.appendChild(row);
+    });
+
+    if (!isRoomHost) {
+      micApproved = myApproval;
+      if (myApproval) micManuallyMuted = true;
+      syncMicPermission();
+    }
+  });
 }
 
-try{
-profile=await ensureProfile(user);
-try{
-await syncOwnerStatus(user);
-if(serverIdentity?.isOwner){
-profile.role='owner';
-profile.isOwner=true;
-profile.level=50;
+function peerFor(otherUid) {
+  if (peers[otherUid]) return peers[otherUid];
+
+  const pc = new RTCPeerConnection({
+    iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
+  });
+
+  peers[otherUid] = pc;
+
+  if (localStream) {
+    localStream.getTracks().forEach(track => {
+      pc.addTrack(track, localStream);
+    });
+  }
+
+  pc.onicecandidate = async event => {
+    if (!event.candidate || !currentRoom) return;
+
+    await addDoc(
+      collection(db, "voiceRooms", currentRoom, "signals"),
+      {
+        from: currentUser.uid,
+        to: otherUid,
+        type: "candidate",
+        candidate: event.candidate.toJSON(),
+        createdAt: serverTimestamp()
+      }
+    );
+  };
+
+  pc.ontrack = event => {
+    let audio = document.getElementById("audio-" + otherUid);
+
+    if (!audio) {
+      audio = document.createElement("audio");
+      audio.id = "audio-" + otherUid;
+      audio.autoplay = true;
+      audio.playsInline = true;
+      document.body.appendChild(audio);
+    }
+
+    audio.srcObject = event.streams[0];
+    audio.play().catch(() => {});
+  };
+
+  return pc;
 }
-}catch(e){
-console.error('WISAL API:',e);
+
+async function startVoice() {
+  const { where } = await import(
+    "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+  );
+
+  localStream = await navigator.mediaDevices.getUserMedia({
+    audio: true,
+    video: false
+  });
+
+  micManuallyMuted = true;
+  localStream.getAudioTracks().forEach(track => {
+    track.enabled = false;
+  });
+
+  await ensureRoomHost();
+
+  const memberRef = doc(
+    db, "voiceRooms", currentRoom, "members", currentUser.uid
+  );
+
+  await setDoc(memberRef, {
+    uid: currentUser.uid,
+    name: currentUser.displayName || "عضو وصال",
+    joinedAt: serverTimestamp()
+  });
+
+  listenMicSystem();
+
+  memberStop = onSnapshot(
+    collection(db, "voiceRooms", currentRoom, "members"),
+    snapshot => {
+      $("roomMembers").innerHTML = "";
+
+      snapshot.forEach(item => {
+        const data = item.data();
+        const row = document.createElement("div");
+        row.className = "member";
+        row.textContent = data.name || "عضو وصال";
+        $("roomMembers").appendChild(row);
+      });
+    }
+  );
+
+  const signalsQuery = query(
+    collection(db, "voiceRooms", currentRoom, "signals"),
+    where("to", "==", currentUser.uid)
+  );
+
+  signalStop = onSnapshot(signalsQuery, async snapshot => {
+    for (const change of snapshot.docChanges()) {
+      if (change.type !== "added") continue;
+
+      const data = change.doc.data();
+      const fromUid = data.from;
+
+      try {
+        const pc = peerFor(fromUid);
+
+        if (data.type === "offer") {
+          await pc.setRemoteDescription(data.offer);
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+
+          await addDoc(
+            collection(db, "voiceRooms", currentRoom, "signals"),
+            {
+              from: currentUser.uid,
+              to: fromUid,
+              type: "answer",
+              answer: {
+                type: answer.type,
+                sdp: answer.sdp
+              },
+              createdAt: serverTimestamp()
+            }
+          );
+        } else if (data.type === "answer") {
+          await pc.setRemoteDescription(data.answer);
+        } else if (data.type === "candidate" && data.candidate) {
+          await pc.addIceCandidate(data.candidate);
+        }
+
+        await deleteDoc(change.doc.ref);
+      } catch (error) {
+        console.warn("Signal error:", error);
+      }
+    }
+  });
+
+  if (heartbeat) clearInterval(heartbeat);
+  heartbeat = setInterval(() => {
+    setDoc(memberRef, { lastSeen: serverTimestamp() }, { merge: true })
+      .catch(() => {});
+  }, 20000);
+
+  syncMicPermission();
+  $("voiceStatus").textContent = "أنت داخل الغرفة وتستطيع الاستماع.";
 }
-updateProfileUI();
-showPage('home');
-}catch(e){
-setStatus('authStatus','تعذر تحميل بيانات الحساب: '+explainError(e));
+
+$("requestMicBtn").onclick = requestMic;
+
+$("toggleMicBtn").onclick = () => {
+  if (!micApproved) return;
+
+  micManuallyMuted = !micManuallyMuted;
+  syncMicPermission();
+};
+  let peerOfferStop = null;
+
+async function startPeerOffers() {
+  if (peerOfferStop) peerOfferStop();
+
+  peerOfferStop = onSnapshot(
+    collection(db, "voiceRooms", currentRoom, "members"),
+    snapshot => {
+      snapshot.docChanges().forEach(async change => {
+        if (change.type !== "added") return;
+
+        const otherUid = change.doc.id;
+
+        if (otherUid === currentUser.uid) return;
+
+        // جهاز واحد فقط يبدأ الاتصال لتجنب تكرار العروض.
+        if (currentUser.uid.localeCompare(otherUid) >= 0) return;
+
+        try {
+          const pc = peerFor(otherUid);
+          const offer = await pc.createOffer();
+          await pc.setLocalDescription(offer);
+
+          await addDoc(
+            collection(db, "voiceRooms", currentRoom, "signals"),
+            {
+              from: currentUser.uid,
+              to: otherUid,
+              type: "offer",
+              offer: {
+                type: offer.type,
+                sdp: offer.sdp
+              },
+              createdAt: serverTimestamp()
+            }
+          );
+        } catch (error) {
+          console.warn("Offer error:", error);
+        }
+      });
+    }
+  );
 }
-});
+
+async function stopVoice() {
+  if (heartbeat) {
+    clearInterval(heartbeat);
+    heartbeat = null;
+  }
+
+  if (memberStop) {
+    memberStop();
+    memberStop = null;
+  }
+
+  if (signalStop) {
+    signalStop();
+    signalStop = null;
+  }
+
+  if (micRequestStop) {
+    micRequestStop();
+    micRequestStop = null;
+  }
+
+  if (speakerStop) {
+    speakerStop();
+    speakerStop = null;
+  }
+
+  if (ownMicRequestStop) {
+    ownMicRequestStop();
+    ownMicRequestStop = null;
+  }
+
+  if (peerOfferStop) {
+    peerOfferStop();
+    peerOfferStop = null;
+  }
+
+  if (chatStop) {
+    chatStop();
+    chatStop = null;
+  }
+
+  Object.values(peers).forEach(pc => {
+    try { pc.close(); } catch (error) {}
+  });
+
+  peers = {};
+
+  document.querySelectorAll('audio[id^="audio-"]').forEach(audio => {
+    audio.pause();
+    audio.srcObject = null;
+    audio.remove();
+  });
+
+  if (localStream) {
+    localStream.getTracks().forEach(track => track.stop());
+    localStream = null;
+  }
+
+  if (currentUser && currentRoom) {
+    try {
+      await deleteDoc(
+        doc(db, "voiceRooms", currentRoom, "members", currentUser.uid)
+      );
+    } catch (error) {
+      console.warn("Member cleanup:", error);
+    }
+  }
+
+  currentRoom = null;
+  currentRoomTitle = "";
+  isRoomHost = false;
+  micApproved = false;
+  micManuallyMuted = true;
+
+  $("voiceStatus").textContent = "غادرت الغرفة.";
+  $("micStatus").textContent = "انضم إلى غرفة لطلب المايك.";
+  $("requestMicBtn").disabled = false;
+  $("requestMicBtn").textContent = "طلب المايك";
+  $("toggleMicBtn").disabled = true;
+  $("toggleMicBtn").textContent = "تشغيل الميكروفون";
+  $("hostRequests").innerHTML = "";
+  $("speakersList").innerHTML = "";
+  $("roomMembers").innerHTML = "";
+  $("chatMessages").innerHTML = "";
+}
+
+$("leaveRoomBtn").onclick = async () => {
+  await stopVoice();
+  showPage("roomsPage");
+};
+
+const originalStartVoice = startVoice;
+
+startVoice = async function() {
+  await originalStartVoice();
+  await startPeerOffers();
+};
+
 </script>
 </body>
 </html>

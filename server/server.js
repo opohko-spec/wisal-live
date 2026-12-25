@@ -4,6 +4,7 @@
 const express = require('express');
 const cors = require('cors');
 const admin = require('firebase-admin');
+const { AccessToken } = require('livekit-server-sdk');
 
 const app = express();
 app.disable('x-powered-by');
@@ -14,7 +15,16 @@ const OWNER_UID = process.env.OWNER_UID;
 const ALLOWED_ORIGIN =
   process.env.ALLOWED_ORIGIN || 'https://opohko-spec.github.io';
 
-if (!process.env.FIREBASE_SERVICE_ACCOUNT_JSON || !OWNER_UID) {
+const LIVEKIT_API_KEY = process.env.LIVEKIT_API_KEY;
+const LIVEKIT_API_SECRET = process.env.LIVEKIT_API_SECRET;
+
+if (
+  !process.env.FIREBASE_SERVICE_ACCOUNT_JSON ||
+  !OWNER_UID ||
+  !LIVEKIT_API_KEY ||
+  !LIVEKIT_API_SECRET ||
+  !process.env.LIVEKIT_URL
+) {
   console.error('Missing required environment variables.');
   process.exit(1);
 }
@@ -22,7 +32,9 @@ if (!process.env.FIREBASE_SERVICE_ACCOUNT_JSON || !OWNER_UID) {
 let serviceAccount;
 
 try {
-  serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
+  serviceAccount = JSON.parse(
+    process.env.FIREBASE_SERVICE_ACCOUNT_JSON
+  );
 } catch (error) {
   console.error('Invalid Firebase service account JSON.');
   process.exit(1);
@@ -112,6 +124,62 @@ app.post('/api/owner/activate', requireAuth, requireOwner, async (req, res) => {
     console.error('Owner activation failed:', error.message);
     res.status(500).json({
       error: 'Could not activate owner permissions'
+    });
+  }
+});
+
+/* إصدار تذكرة دخول الغرفة الصوتية */
+app.post('/api/livekit/token', requireAuth, async (req, res) => {
+  try {
+    const roomName = String(req.body?.roomName || '').trim();
+
+    if (!roomName || roomName.length > 80) {
+      return res.status(400).json({
+        error: 'Invalid room name'
+      });
+    }
+
+    const user = await admin.auth().getUser(req.user.uid);
+
+    if (user.disabled) {
+      return res.status(403).json({
+        error: 'Account disabled'
+      });
+    }
+
+    const isOwner = req.user.uid === OWNER_UID;
+
+    const token = new AccessToken(
+      LIVEKIT_API_KEY,
+      LIVEKIT_API_SECRET,
+      {
+        identity: req.user.uid,
+        name: user.displayName || user.email || 'WISAL Member',
+        ttl: '10m'
+      }
+    );
+
+    token.addGrant({
+      roomJoin: true,
+      room: roomName,
+      canPublish: true,
+      canSubscribe: true,
+      canPublishData: true
+    });
+
+    const jwt = await token.toJwt();
+
+    res.json({
+      ok: true,
+      token: jwt,
+      serverUrl: process.env.LIVEKIT_URL,
+      roomName,
+      isOwner
+    });
+  } catch (error) {
+    console.error('LiveKit token failed:', error.message);
+    res.status(500).json({
+      error: 'Could not create room access token'
     });
   }
 });

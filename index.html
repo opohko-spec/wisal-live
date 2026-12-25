@@ -31,7 +31,7 @@ h2{font-size:18px;margin:4px 0 14px}
 .row{display:flex;gap:9px;align-items:center}
 .row>*{flex:1;min-width:0}
 .tabs{position:fixed;bottom:0;left:0;right:0;background:#120d1b;border-top:1px solid #40304d;display:flex;justify-content:center;padding:9px 8px calc(9px + env(safe-area-inset-bottom));z-index:5}
-.tab{background:transparent;color:#b6a8c0;padding:10px 18px;border-radius:12px}
+.tab{background:transparent;color:#b6a8c0;padding:10px 14px;border-radius:12px}
 .tab.active{color:var(--gold);background:#30213e}
 .hero{padding:20px;background:linear-gradient(120deg,#39244b,#1a1424);border:1px solid #624574;border-radius:22px;margin-bottom:18px}
 .hero strong{color:var(--gold);font-size:20px}
@@ -47,7 +47,15 @@ h2{font-size:18px;margin:4px 0 14px}
 .msg b{color:var(--gold);font-size:12px;display:block;margin-bottom:3px}
 .msg.mine{margin-right:auto;background:#3a2850}
 .profileline{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #392b45}
-button:disabled{opacity:.5}
+button:disabled{opacity:.5;cursor:not-allowed}
+.reward-icon{font-size:48px;text-align:center;margin:8px}
+.reward-amount{font-size:30px;font-weight:900;color:var(--gold);text-align:center}
+.task{display:flex;align-items:center;gap:12px;background:#21172c;border:1px solid #443151;border-radius:16px;padding:14px;margin:10px 0}
+.task-icon{font-size:28px}
+.task-info{flex:1}
+.task-info b{display:block}
+.task-info small{color:var(--muted)}
+.task-state{font-size:12px;color:var(--gold);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -71,11 +79,46 @@ button:disabled{opacity:.5}
 </section>
 
 <main id="appView" class="hidden">
+
 <section id="homePage">
 <div class="hero"><strong>أهلاً بك في وصال ✨</strong><p class="muted">اختر غرفتك وابدأ التواصل.</p></div>
 <h2>الغرف الصوتية</h2>
 <div class="room"><div class="roomicon">🎙️</div><div class="roominfo"><b>سهرة الأصدقاء</b><small>غرفة عامة · صوت ودردشة</small></div><button class="btn" data-room="friends" data-title="سهرة الأصدقاء">دخول</button></div>
 <div class="room"><div class="roomicon">🎵</div><div class="roominfo"><b>نغمات وذكريات</b><small>غرفة عامة · صوت ودردشة</small></div><button class="btn" data-room="music" data-title="نغمات وذكريات">دخول</button></div>
+</section>
+
+<section id="tasksPage" class="hidden">
+<div class="hero">
+<strong>🎁 المهام اليومية</strong>
+<p class="muted">ادخل يومياً واحصل على مكافأتك المجانية.</p>
+</div>
+
+<div class="panel">
+<div class="reward-icon">🌟</div>
+<h2 style="text-align:center">مكافأة تسجيل الدخول</h2>
+<div class="reward-amount">+20 🪙</div>
+<p class="muted" style="text-align:center">استلم 20 عملة مرة كل 24 ساعة.</p>
+<button class="btn" id="dailyClaimBtn" style="width:100%;margin-top:10px">استلام المكافأة</button>
+<div class="status" id="dailyStatus" style="text-align:center;margin-top:12px">جارٍ فحص المكافأة...</div>
+</div>
+
+<h2>مهام وصال</h2>
+<div class="task">
+<div class="task-icon">📅</div>
+<div class="task-info"><b>تسجيل الدخول اليومي</b><small>مكافأة 20 عملة كل 24 ساعة</small></div>
+<div class="task-state" id="dailyTaskState">قيد الفحص</div>
+</div>
+<div class="task">
+<div class="task-icon">🎙️</div>
+<div class="task-info"><b>زيارة غرفة صوتية</b><small>قريباً</small></div>
+<div class="task-state">قريباً</div>
+</div>
+<div class="task">
+<div class="task-icon">💬</div>
+<div class="task-info"><b>المشاركة في الدردشة</b><small>قريباً</small></div>
+<div class="task-state">قريباً</div>
+</div>
+<p class="muted">سيتم إضافة مهام أكثر ومكافآت متنوعة في التحديثات القادمة.</p>
 </section>
 
 <section id="roomPage" class="hidden">
@@ -104,6 +147,7 @@ button:disabled{opacity:.5}
 
 <nav class="tabs hidden" id="tabs">
 <button class="tab active" data-page="homePage">الرئيسية</button>
+<button class="tab" data-page="tasksPage">🎁 المهام</button>
 <button class="tab" data-page="profilePage">حسابي</button>
 </nav>
 
@@ -127,6 +171,7 @@ const $=id=>document.getElementById(id);
 const stamp=()=>firebase.firestore.FieldValue.serverTimestamp();
 let user=null,profile=null,room=null,chatStop=null,memberStop=null,signalStop=null,stream=null,heartbeat=null,session=null,muted=false;
 const peers=new Map(),seen=new Set();
+const DAILY_REWARD=20;
 const rtc={iceServers:[
 {urls:"stun:stun.l.google.com:19302"},
 {urls:"stun:stun1.l.google.com:19302"}
@@ -141,26 +186,44 @@ return ({
 "auth/invalid-credential":"البريد أو كلمة المرور غير صحيحة.",
 "auth/email-already-in-use":"البريد مسجل مسبقاً.",
 "auth/weak-password":"كلمة المرور يجب أن تكون 6 أحرف على الأقل.",
-"permission-denied":"Firestore رفض العملية. راجع نشر القواعد.",
+"permission-denied":"Firebase رفض العملية. تحقق من نشر القواعد.",
 "unavailable":"تعذر الاتصال بقاعدة البيانات."
 })[c]||e.message||"حدث خطأ.";
 }
+
 function show(id){
-["homePage","roomPage","profilePage"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
+["homePage","roomPage","profilePage","tasksPage"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
 document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+}
+
+function updateCoins(value){
+const n=Number(value)||0;
+$("coinBadge").textContent="🪙 "+n;
+$("profileCoins").textContent=n;
+if(profile)profile.coins=n;
 }
 
 $("loginBtn").onclick=async()=>{
 try{say("authStatus","جارٍ الدخول...");await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);say("authStatus","")}
 catch(e){say("authStatus",errorText(e))}
 };
+
 $("registerBtn").onclick=async()=>{
-try{say("authStatus","جارٍ إنشاء الحساب...");const r=await auth.createUserWithEmailAndPassword($("email").value.trim(),$("password").value);await r.user.updateProfile({displayName:"عضو وصال"});say("authStatus","")}
-catch(e){say("authStatus",errorText(e))}
+try{
+say("authStatus","جارٍ إنشاء الحساب...");
+const r=await auth.createUserWithEmailAndPassword($("email").value.trim(),$("password").value);
+await r.user.updateProfile({displayName:"عضو وصال"});
+say("authStatus","");
+}catch(e){say("authStatus",errorText(e))}
 };
+
 $("resetBtn").onclick=async()=>{
-try{const mail=$("email").value.trim();if(!mail)throw Error("اكتب بريدك أولاً.");await auth.sendPasswordResetEmail(mail);say("authStatus","تم إرسال رابط الاستعادة إلى بريدك.")}
-catch(e){say("authStatus",errorText(e))}
+try{
+const mail=$("email").value.trim();
+if(!mail)throw Error("اكتب بريدك أولاً.");
+await auth.sendPasswordResetEmail(mail);
+say("authStatus","تم إرسال رابط الاستعادة إلى بريدك.");
+}catch(e){say("authStatus",errorText(e))}
 };
 
 auth.onAuthStateChanged(async u=>{
@@ -169,29 +232,150 @@ $("authView").classList.toggle("hidden",!!u);
 $("appView").classList.toggle("hidden",!u);
 $("tabs").classList.toggle("hidden",!u);
 if(!u)return;
+
 try{
-const ref=db.collection("users").doc(u.uid),s=await ref.get();
+const ref=db.collection("users").doc(u.uid);
+const s=await ref.get();
+
 if(!s.exists){
 profile={uid:u.uid,email:u.email||"",displayName:u.displayName||"عضو وصال",coins:500,createdAt:stamp()};
 await ref.set(profile);
-}else profile=s.data();
-const coins=profile.coins??500;
-$("coinBadge").textContent="🪙 "+coins;
-$("profileCoins").textContent=coins;
+}else{
+profile=s.data();
+}
+
+updateCoins(profile.coins??500);
 $("profileEmail").textContent=u.email||"";
-}catch(e){say("authStatus","تعذر تحميل الحساب: "+errorText(e))}
+await refreshDailyTask();
+}catch(e){
+say("authStatus","تعذر تحميل الحساب: "+errorText(e));
+}
 });
 
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>show(b.dataset.page));
 document.querySelectorAll("[data-room]").forEach(b=>b.onclick=()=>enterRoom(b.dataset.room,b.dataset.title));
 
+/* المهام اليومية */
+function dailyRef(){
+return db.collection("users").doc(user.uid).collection("rewards").doc("dailyLogin");
+}
+
+async function refreshDailyTask(){
+if(!user)return;
+
+$("dailyClaimBtn").disabled=true;
+say("dailyStatus","جارٍ فحص المكافأة...");
+say("dailyTaskState","قيد الفحص");
+
+try{
+const s=await dailyRef().get();
+
+if(!s.exists){
+$("dailyClaimBtn").disabled=false;
+$("dailyClaimBtn").textContent="استلام 20 عملة";
+say("dailyStatus","مكافأتك اليومية جاهزة للاستلام 🎉");
+say("dailyTaskState","متاحة");
+return;
+}
+
+const data=s.data();
+const last=data.lastClaimAt;
+if(!last){
+$("dailyClaimBtn").disabled=false;
+$("dailyClaimBtn").textContent="استلام 20 عملة";
+say("dailyStatus","مكافأتك جاهزة للاستلام.");
+say("dailyTaskState","متاحة");
+return;
+}
+
+const lastMs=last.toMillis();
+const nextMs=lastMs+24*60*60*1000;
+const remaining=nextMs-Date.now();
+
+if(remaining<=0){
+$("dailyClaimBtn").disabled=false;
+$("dailyClaimBtn").textContent="استلام 20 عملة";
+say("dailyStatus","مرّت 24 ساعة. مكافأتك جاهزة 🎁");
+say("dailyTaskState","متاحة");
+}else{
+$("dailyClaimBtn").disabled=true;
+$("dailyClaimBtn").textContent="تم استلام مكافأة اليوم";
+const hours=Math.floor(remaining/3600000);
+const minutes=Math.floor((remaining%3600000)/60000);
+say("dailyStatus","استلمت مكافأتك. عُد بعد "+hours+" ساعة و"+minutes+" دقيقة.");
+say("dailyTaskState","تم الاستلام ✓");
+}
+}catch(e){
+say("dailyStatus","تعذر فحص المكافأة: "+errorText(e));
+say("dailyTaskState","تعذر الفحص");
+}
+}
+
+async function claimDailyReward(){
+if(!user)return;
+
+const btn=$("dailyClaimBtn");
+btn.disabled=true;
+btn.textContent="جارٍ استلام المكافأة...";
+
+const userRef=db.collection("users").doc(user.uid);
+const rewardRef=dailyRef();
+
+try{
+await db.runTransaction(async tx=>{
+const userSnap=await tx.get(userRef);
+const rewardSnap=await tx.get(rewardRef);
+
+if(!userSnap.exists)throw Error("لم يتم العثور على حسابك.");
+
+const currentCoins=Number(userSnap.data().coins??500);
+
+if(rewardSnap.exists){
+const last=rewardSnap.data().lastClaimAt;
+if(last){
+const elapsed=Date.now()-last.toMillis();
+if(elapsed<24*60*60*1000){
+throw Error("لقد استلمت مكافأتك اليومية بالفعل. عد بعد مرور 24 ساعة.");
+}
+}
+}
+
+tx.update(userRef,{coins:currentCoins+DAILY_REWARD});
+tx.set(rewardRef,{
+lastClaimAt:stamp(),
+reward:DAILY_REWARD
+});
+});
+
+const updated=await userRef.get();
+updateCoins(updated.data().coins);
+say("dailyStatus","🎉 تم استلام 20 عملة وإضافتها إلى رصيدك!");
+say("dailyTaskState","تم الاستلام ✓");
+btn.textContent="تم استلام مكافأة اليوم";
+btn.disabled=true;
+
+}catch(e){
+say("dailyStatus",errorText(e));
+await refreshDailyTask();
+}
+}
+
+$("dailyClaimBtn").onclick=claimDailyReward;
+
+/* الرسائل والغرف */
 function msgRef(){return db.collection("rooms").doc(room).collection("messages")}
 function memRef(){return db.collection("voiceRooms").doc(room).collection("members")}
 function sigRef(){return db.collection("voiceRooms").doc(room).collection("signals")}
 
 async function enterRoom(id,title){
-room=id;$("roomTitle").textContent=title;$("messages").innerHTML="";say("chatStatus","");show("roomPage");
+room=id;
+$("roomTitle").textContent=title;
+$("messages").innerHTML="";
+say("chatStatus","");
+show("roomPage");
+
 if(chatStop)chatStop();
+
 chatStop=msgRef().orderBy("createdAt","asc").limitToLast(100).onSnapshot(s=>{
 $("messages").innerHTML="";
 s.forEach(d=>{
@@ -202,12 +386,14 @@ $("messages").appendChild(el);
 });
 $("messages").scrollTop=$("messages").scrollHeight;
 },e=>say("chatStatus",errorText(e)));
+
 await refreshSeats();
 }
 
 async function sendMessage(){
 const text=$("chatInput").value.trim();
 if(!text||!room||!user)return;
+
 $("sendBtn").disabled=true;
 try{
 await msgRef().add({
@@ -221,13 +407,17 @@ say("chatStatus","");
 }catch(e){say("chatStatus",errorText(e))}
 finally{$("sendBtn").disabled=false}
 }
+
 $("sendBtn").onclick=sendMessage;
 $("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage()});
 
 async function refreshSeats(){
-try{const s=await memRef().get();drawSeats(s.docs.map(d=>({uid:d.id,...d.data()})))}
-catch(e){say("voiceStatus",errorText(e))}
+try{
+const s=await memRef().get();
+drawSeats(s.docs.map(d=>({uid:d.id,...d.data()})));
+}catch(e){say("voiceStatus",errorText(e))}
 }
+
 function drawSeats(list){
 $("seats").innerHTML="";
 for(let i=0;i<8;i++){
@@ -239,6 +429,7 @@ $("seats").appendChild(el);
 }
 
 $("voiceBtn").onclick=startVoice;
+
 $("muteBtn").onclick=()=>{
 if(!stream)return;
 muted=!muted;
@@ -248,23 +439,28 @@ $("muteBtn").textContent=muted?"إلغاء الكتم":"كتم المايك";
 
 async function startVoice(){
 if(stream||!room)return;
+
 if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
 say("voiceStatus","يجب فتح الموقع عبر HTTPS والسماح بالمايك.");
 return;
 }
+
 try{
 say("voiceStatus","بانتظار إذن المايك...");
 stream=await navigator.mediaDevices.getUserMedia({
 audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},
 video:false
 });
+
 session=crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random();
+
 await memRef().doc(user.uid).set({
 uid:user.uid,
 name:user.displayName||user.email.split("@")[0],
 sessionId:session,
 updatedAt:stamp()
 });
+
 $("voiceBtn").disabled=true;
 $("voiceBtn").textContent="🎙️ المايك يعمل";
 $("muteBtn").disabled=false;
@@ -287,7 +483,9 @@ if(ch.type==="added")handleSignal(ch.doc).catch(console.error);
 heartbeat=setInterval(()=>{
 memRef().doc(user.uid).set({updatedAt:stamp()},{merge:true}).catch(()=>{});
 },25000);
+
 await refreshSeats();
+
 }catch(e){
 say("voiceStatus","تعذر تشغيل المايك: "+errorText(e));
 await stopVoice();
@@ -297,9 +495,11 @@ await stopVoice();
 async function peerFor(uid,remoteSession){
 const key=uid+":"+remoteSession;
 if(peers.has(key))return peers.get(key);
+
 const pc=new RTCPeerConnection(rtc);
 const obj={pc,queued:[]};
 peers.set(key,obj);
+
 stream.getTracks().forEach(t=>pc.addTrack(t,stream));
 
 pc.onicecandidate=e=>{
@@ -307,6 +507,7 @@ if(e.candidate)sendSignal(uid,remoteSession,{
 type:"candidate",candidate:e.candidate.toJSON()
 }).catch(console.error);
 };
+
 pc.ontrack=e=>{
 let audio=document.getElementById("audio-"+uid);
 if(!audio){
@@ -319,12 +520,15 @@ document.body.appendChild(audio);
 audio.srcObject=e.streams[0];
 audio.play().catch(()=>say("voiceStatus","المس الشاشة للسماح بتشغيل الصوت."));
 };
+
 pc.onconnectionstatechange=()=>{
 if(pc.connectionState==="connected")say("voiceStatus","تم الاتصال الصوتي.");
 if(["failed","closed"].includes(pc.connectionState)){
-pc.close();peers.delete(key);
+pc.close();
+peers.delete(key);
 }
 };
+
 return obj;
 }
 
@@ -341,8 +545,10 @@ createdAt:stamp()
 async function makeOffer(uid,remoteSession){
 const p=await peerFor(uid,remoteSession),pc=p.pc;
 if(pc.signalingState!=="stable")return;
+
 const offer=await pc.createOffer();
 await pc.setLocalDescription(offer);
+
 await sendSignal(uid,remoteSession,{
 type:"offer",
 sdp:{type:offer.type,sdp:offer.sdp}
@@ -352,10 +558,13 @@ sdp:{type:offer.type,sdp:offer.sdp}
 async function handleSignal(doc){
 if(seen.has(doc.id))return;
 seen.add(doc.id);
+
 const s=doc.data();
+
 try{
 const mine=await memRef().doc(user.uid).get();
 const other=await memRef().doc(s.from).get();
+
 if(!mine.exists||mine.data().sessionId!==s.toSession)return;
 if(!other.exists||other.data().sessionId!==s.fromSession)return;
 
@@ -364,24 +573,33 @@ let p=peers.get(s.from+":"+s.fromSession);
 if(s.type==="offer"){
 p=await peerFor(s.from,s.fromSession);
 if(p.pc.signalingState!=="stable")return;
+
 await p.pc.setRemoteDescription(new RTCSessionDescription(s.sdp));
+
 for(const c of p.queued)await p.pc.addIceCandidate(new RTCIceCandidate(c));
 p.queued=[];
+
 const answer=await p.pc.createAnswer();
 await p.pc.setLocalDescription(answer);
+
 await sendSignal(s.from,s.fromSession,{
-type:"answer",sdp:{type:answer.type,sdp:answer.sdp}
+type:"answer",
+sdp:{type:answer.type,sdp:answer.sdp}
 });
-}
-else if(s.type==="answer"&&p){
+
+}else if(s.type==="answer"&&p){
 await p.pc.setRemoteDescription(new RTCSessionDescription(s.sdp));
 for(const c of p.queued)await p.pc.addIceCandidate(new RTCIceCandidate(c));
 p.queued=[];
-}
-else if(s.type==="candidate"){
+
+}else if(s.type==="candidate"){
 if(!p)p=await peerFor(s.from,s.fromSession);
-if(p.pc.remoteDescription)await p.pc.addIceCandidate(new RTCIceCandidate(s.candidate));
-else p.queued.push(s.candidate);
+
+if(p.pc.remoteDescription){
+await p.pc.addIceCandidate(new RTCIceCandidate(s.candidate));
+}else{
+p.queued.push(s.candidate);
+}
 }
 }catch(e){console.warn("Voice signal error",e)}
 }
@@ -389,41 +607,63 @@ else p.queued.push(s.candidate);
 async function stopVoice(){
 if(heartbeat)clearInterval(heartbeat);
 heartbeat=null;
+
 if(memberStop)memberStop();
 memberStop=null;
+
 if(signalStop)signalStop();
 signalStop=null;
+
 for(const p of peers.values())p.pc.close();
 peers.clear();
-document.querySelectorAll('audio[id^="audio-"]').forEach(a=>{a.srcObject=null;a.remove()});
-if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+
+document.querySelectorAll('audio[id^="audio-"]').forEach(a=>{
+a.srcObject=null;
+a.remove();
+});
+
+if(stream){
+stream.getTracks().forEach(t=>t.stop());
+stream=null;
+}
+
 if(user&&room&&session){
 try{
-const ref=memRef().doc(user.uid),s=await ref.get();
+const ref=memRef().doc(user.uid);
+const s=await ref.get();
 if(s.exists&&s.data().sessionId===session)await ref.delete();
 }catch(e){console.warn(e)}
 }
+
 session=null;
 seen.clear();
+
 $("voiceBtn").disabled=false;
 $("voiceBtn").textContent="🎙️ تشغيل المايك";
 $("muteBtn").disabled=true;
 $("muteBtn").textContent="كتم المايك";
 muted=false;
+
 say("voiceStatus","الصوت غير متصل");
 await refreshSeats();
 }
 
 async function leaveRoom(){
 await stopVoice();
+
 if(chatStop)chatStop();
 chatStop=null;
 room=null;
 show("homePage");
 }
+
 $("leaveBtn").onclick=leaveRoom;
 $("backBtn").onclick=leaveRoom;
-$("logoutBtn").onclick=async()=>{await leaveRoom();await auth.signOut()};
+$("logoutBtn").onclick=async()=>{
+await leaveRoom();
+await auth.signOut();
+};
+
 window.addEventListener("pagehide",()=>{
 if(stream)stream.getTracks().forEach(t=>t.stop());
 });

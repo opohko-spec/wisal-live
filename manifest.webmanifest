@@ -2,7 +2,7 @@
   "id": "/wisal-live/",
   "name": "WISAL LIVE | وصال لايف",
   "short_name": "وصال لايف",
-  "description": "تطبيق وصال لايف للدردشة والغرف والبث الصوتي والمرئي.",
+  "description": "تطبيق وصال لايف للدردشة والغرف والبث الصوتي والمرئي والتواصل المباشر.",
   "start_url": "/wisal-live/",
   "scope": "/wisal-live/",
   "display": "standalone",
@@ -13,17 +13,16 @@
   "theme_color": "#d4af37",
   "icons": [
     {
-      "icons": [
-  {
-    "src": "./120247%20(1).png",
-    "sizes": "192x192",
-    "type": "image/png",
-    "purpose": "any"
-  },
-  {
-    "src": "./120248.png",
-    "sizes": "512x512",
-    "type": "image/png",
-    "purpose": "any"
-  }
-]
+      "src": "./120247%20(1).png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./120248.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

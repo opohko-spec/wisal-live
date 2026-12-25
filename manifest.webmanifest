@@ -1,13 +1,14 @@
 {
-  "background_color": "#0d0d0d",
-  "dir": "ltr",
-  "display": "standalone",
+  "id": "/wisal-live/",
   "name": "WISAL LIVE | وصال لايف",
-  "orientation": "any",
-  "scope": "/",
   "short_name": "وصال لايف",
-  "start_url": "/",
-  "theme_color": "#d4af37",
-  "id": "/",
-  "description": "WISAL LIVE – تطبيق للدردشة والتواصل والبث الصوتي والمرئي وإنشاء الغرف المباشرة."
+  "description": "تطبيق وصال لايف للدردشة والغرف والبث الصوتي والمرئي.",
+  "start_url": "/wisal-live/",
+  "scope": "/wisal-live/",
+  "display": "standalone",
+  "orientation": "any",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#0d0d0d",
+  "theme_color": "#d4af37"
 }

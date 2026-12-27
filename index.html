@@ -140,9 +140,32 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <h2>محادثة الغرفة</h2>
 <div class="messages" id="messages"></div>
 <div class="row"><input id="chatInput" class="field" maxlength="1000" placeholder="اكتب رسالتك..."><button class="btn" id="sendBtn">إرسال</button></div>
-<div class="status" id="chatStatus"></div>
-</section>
 
+<div class="status" id="chatStatus"></div>
+
+<!-- متجر هدايا وصال -->
+<div class="panel" id="giftPanel">
+  <h2>🎁 متجر هدايا وصال</h2>
+  <p class="muted">اختر مقعد العضو في الأعلى أولاً لتحديد مستلم الهدية.</p>
+
+  <div id="giftRecipient" class="status">
+    لم يتم اختيار مستلم بعد
+  </div>
+
+  <div class="row">
+    <button class="btn secondary" data-gift="rose">🌹 وردة · 50</button>
+    <button class="btn secondary" data-gift="crown">👑 تاج · 250</button>
+    <button class="btn secondary" data-gift="car">🚘 سيارة · 1000</button>
+  </div>
+
+  <button class="btn" id="ownerRoyalGiftBtn"
+    style="display:none;width:100%;margin-top:10px">
+    👑 هدية عبود الملكية · مجانية للمالك
+  </button>
+
+  <div class="status" id="giftStatus"></div>
+</div>
+</section>
 <section id="profilePage" class="hidden">
 <div class="panel">
 <h2>الملف الشخصي</h2>

@@ -739,7 +739,74 @@ await refreshDailyTask();
 }
 
 $("dailyClaimBtn").onclick=claimDailyReward;
+/* ربط متجر الهدايا */
+document.querySelectorAll("[data-gift]").forEach(btn=>{
+btn.onclick=async()=>{
+if(!selectedGiftRecipient){
+say("giftStatus","اختر مقعد العضو الذي تريد إهداءه أولاً.");
+return;
+}
 
+try{
+btn.disabled=true;
+say("giftStatus","جارٍ إرسال الهدية...");
+
+const result=await wisalApi("/api/gifts/send",{
+method:"POST",
+body:JSON.stringify({
+roomId:room,
+recipientUid:selectedGiftRecipient.uid,
+giftId:btn.dataset.gift,
+requestId:"gift_"+Date.now()+"_"+Math.random().toString(36).slice(2)
+})
+});
+
+updateCoins(result.senderCoins);
+say("giftStatus","🎉 تم إرسال الهدية بنجاح إلى "+selectedGiftRecipient.name);
+selectedGiftRecipient=null;
+say("giftRecipient","لم يتم اختيار مستلم بعد");
+
+}catch(e){
+say("giftStatus",errorText(e));
+}finally{
+btn.disabled=false;
+}
+};
+});
+
+$("ownerRoyalGiftBtn").onclick=async()=>{
+if(!isOwner){
+say("giftStatus","هذه الهدية مخصصة لمالك التطبيق فقط.");
+return;
+}
+if(!selectedGiftRecipient){
+say("giftStatus","اختر مقعد العضو أولاً.");
+return;
+}
+
+try{
+$("ownerRoyalGiftBtn").disabled=true;
+say("giftStatus","جارٍ إرسال الهدية الملكية...");
+
+await wisalApi("/api/gifts/owner-special",{
+method:"POST",
+body:JSON.stringify({
+roomId:room,
+recipientUid:selectedGiftRecipient.uid,
+requestId:"royal_"+Date.now()+"_"+Math.random().toString(36).slice(2)
+})
+});
+
+say("giftStatus","👑 تم إرسال هدية عبود الملكية إلى "+selectedGiftRecipient.name);
+selectedGiftRecipient=null;
+say("giftRecipient","لم يتم اختيار مستلم بعد");
+
+}catch(e){
+say("giftStatus",errorText(e));
+}finally{
+$("ownerRoyalGiftBtn").disabled=false;
+}
+};
 /* الرسائل والغرف */
 function msgRef(){return db.collection("rooms").doc(room).collection("messages")}
 function memRef(){return db.collection("voiceRooms").doc(room).collection("members")}

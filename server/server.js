@@ -333,7 +333,90 @@ app.post('/api/livekit/token', requireAuth, async (req, res) => {
     });
   }
 });
+/* Secure daily reward claim */
+app.post('/api/rewards/daily-claim', requireAuth, async (req, res) => {
+  const uid = req.user.uid;
 
+  const userRef = db.collection('users').doc(uid);
+  const dailyRef = userRef.collection('rewards').doc('dailyLogin');
+  const ledgerRef = db.collection('coinTransactions').doc();
+
+  try {
+    const result = await db.runTransaction(async (tx) => {
+      const [userSnap, dailySnap] = await Promise.all([
+        tx.get(userRef),
+        tx.get(dailyRef)
+      ]);
+
+      if (!userSnap.exists) {
+        throw new Error('USER_NOT_FOUND');
+      }
+
+      const now = Date.now();
+      const lastClaim = dailySnap.exists
+        ? dailySnap.data().lastClaimAt
+        : null;
+
+      if (lastClaim && typeof lastClaim.toMillis === 'function') {
+        if (now - lastClaim.toMillis() < 24 * 60 * 60 * 1000) {
+          throw new Error('ALREADY_CLAIMED');
+        }
+      }
+
+      const currentCoins = Number(userSnap.data().coins || 0);
+
+      if (!Number.isSafeInteger(currentCoins) || currentCoins < 0) {
+        throw new Error('INVALID_BALANCE');
+      }
+
+      const newBalance = currentCoins + 20;
+
+      tx.update(userRef, {
+        coins: newBalance
+      });
+
+      tx.set(dailyRef, {
+        lastClaimAt: admin.firestore.FieldValue.serverTimestamp(),
+        reward: 20
+      });
+
+      tx.set(ledgerRef, {
+        uid,
+        type: 'daily_reward',
+        amount: 20,
+        balanceAfter: newBalance,
+        createdAt: admin.firestore.FieldValue.serverTimestamp()
+      });
+
+      return { coins: newBalance };
+    });
+
+    res.json({
+      ok: true,
+      reward: 20,
+      coins: result.coins
+    });
+
+  } catch (error) {
+    if (error.message === 'ALREADY_CLAIMED') {
+      return res.status(429).json({
+        error: 'لقد حصلت على المكافأة اليومية بالفعل'
+      });
+    }
+
+    if (error.message === 'USER_NOT_FOUND') {
+      return res.status(404).json({
+        error: 'المستخدم غير موجود'
+      });
+    }
+
+    console.error('Daily reward failed:', error.message);
+
+    res.status(500).json({
+      error: 'تعذر استلام المكافأة اليومية'
+    });
+  }
+});
 /* Send gifts */
 app.post('/api/gifts/send', requireAuth, async (req, res) => {
   const senderUid = req.user.uid;

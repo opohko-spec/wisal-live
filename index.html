@@ -173,7 +173,9 @@ const IMAGEKIT_UPLOAD_URL="https://upload.imagekit.io/api/v1/files/upload";
 let user=null,profile=null,room=null,chatStop=null,memberStop=null,signalStop=null,stream=null,heartbeat=null,session=null,muted=false;
 const peers=new Map(),seen=new Set();
 const DAILY_REWARD=20;
-const rtc={iceServers:[
+
+/* rtc: تم الإبقاء على خوادم STUN الأصلية، وسيتم تحميل TURN من الخادم */
+let rtc={iceServers:[
 {urls:"stun:stun.l.google.com:19302"},
 {urls:"stun:stun1.l.google.com:19302"}
 ]};
@@ -352,6 +354,34 @@ $("authView").classList.toggle("hidden",!!u);
 $("appView").classList.toggle("hidden",!u);
 $("tabs").classList.toggle("hidden",!u);
 if(!u)return;
+
+/* تحميل إعدادات TURN من الخادم دون تغيير وظائف الصوت */
+try{
+const idToken=await u.getIdToken();
+
+const turnResponse=await fetch(
+API_BASE+"/api/turn/ice-servers",
+{
+method:"GET",
+headers:{
+"Authorization":"Bearer "+idToken
+}
+}
+);
+
+if(turnResponse.ok){
+const turnData=await turnResponse.json();
+
+if(Array.isArray(turnData.iceServers)&&turnData.iceServers.length){
+rtc.iceServers=turnData.iceServers;
+console.log("WISAL TURN servers loaded");
+}
+}else{
+console.warn("TURN server response:",turnResponse.status);
+}
+}catch(turnError){
+console.warn("TURN unavailable; using existing STUN servers.",turnError);
+}
 
 try{
 const ref=db.collection("users").doc(u.uid);

@@ -39,8 +39,11 @@ if (
 }
 
 let serviceAccount;
+
 try {
-  serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
+  serviceAccount = JSON.parse(
+    process.env.FIREBASE_SERVICE_ACCOUNT_JSON
+  );
 } catch (error) {
   console.error('Invalid Firebase service account JSON.');
   process.exit(1);
@@ -55,8 +58,8 @@ if (!admin.apps.length) {
 const db = admin.firestore();
 
 const GIFT_CATALOG = {
-  rose:  { name: 'وردة',  cost: 50,   xp: 10 },
-  crown: { name: 'تاج',   cost: 250,  xp: 50 },
+  rose:  { name: 'وردة', cost: 50, xp: 10 },
+  crown: { name: 'تاج', cost: 250, xp: 50 },
   car:   { name: 'سيارة', cost: 1000, xp: 200 }
 };
 
@@ -65,6 +68,7 @@ app.use(cors({
     if (!origin || origin === ALLOWED_ORIGIN) {
       return callback(null, true);
     }
+
     return callback(new Error('Origin not allowed'));
   },
   methods: ['GET', 'POST', 'OPTIONS'],
@@ -99,6 +103,7 @@ function requireOwner(req, res, next) {
       error: 'Owner access only'
     });
   }
+
   next();
 }
 
@@ -142,6 +147,7 @@ app.get('/api/imagekit/auth', requireAuth, async (req, res) => {
     });
   } catch (error) {
     console.error('ImageKit authentication failed:', error.message);
+
     return res.status(500).json({
       error: 'Could not create image upload authentication'
     });
@@ -196,12 +202,14 @@ app.get('/api/turn/ice-servers', requireAuth, async (req, res) => {
     });
   } catch (error) {
     console.error('TURN configuration failed:', error.message);
+
     return res.status(500).json({
       error: 'Could not load TURN configuration'
     });
   }
 });
 
+/* Health check */
 app.get('/health', (req, res) => {
   res.json({
     ok: true,
@@ -209,21 +217,31 @@ app.get('/health', (req, res) => {
   });
 });
 
+/* Current user */
 app.get('/api/me', requireAuth, async (req, res) => {
-  const isOwner = req.user.uid === OWNER_UID;
-  const snap = await db.collection('users').doc(req.user.uid).get();
-  const data = snap.exists ? snap.data() : {};
+  try {
+    const isOwner = req.user.uid === OWNER_UID;
+    const snap = await db.collection('users').doc(req.user.uid).get();
+    const data = snap.exists ? snap.data() : {};
 
-  res.json({
-    uid: req.user.uid,
-    numericId: data.numericId || '',
-    coins: Number(data.coins ?? 0),
-    isOwner,
-    role: isOwner ? 'owner' : 'member',
-    level: isOwner ? 50 : Number(data.level) || 1
-  });
+    res.json({
+      uid: req.user.uid,
+      numericId: data.numericId || '',
+      coins: Number(data.coins ?? 0),
+      isOwner,
+      role: isOwner ? 'owner' : 'member',
+      level: isOwner ? 50 : Number(data.level) || 1
+    });
+  } catch (error) {
+    console.error('User profile failed:', error.message);
+
+    res.status(500).json({
+      error: 'Could not load user profile'
+    });
+  }
 });
 
+/* Owner activation */
 app.post('/api/owner/activate', requireAuth, requireOwner, async (req, res) => {
   try {
     const userRecord = await admin.auth().getUser(OWNER_UID);
@@ -247,12 +265,14 @@ app.post('/api/owner/activate', requireAuth, requireOwner, async (req, res) => {
     });
   } catch (error) {
     console.error('Owner activation failed:', error.message);
+
     res.status(500).json({
       error: 'Could not activate owner permissions'
     });
   }
 });
 
+/* LiveKit token */
 app.post('/api/livekit/token', requireAuth, async (req, res) => {
   try {
     const roomName = String(req.body?.roomName || '').trim();
@@ -306,12 +326,14 @@ app.post('/api/livekit/token', requireAuth, async (req, res) => {
     });
   } catch (error) {
     console.error('LiveKit token failed:', error.message);
+
     res.status(500).json({
       error: 'Could not create room access token'
     });
   }
 });
 
+/* Send gifts */
 app.post('/api/gifts/send', requireAuth, async (req, res) => {
   const senderUid = req.user.uid;
   const { roomId, recipientUid, giftId, requestId } = req.body || {};
@@ -332,6 +354,7 @@ app.post('/api/gifts/send', requireAuth, async (req, res) => {
   const senderRef = db.collection('users').doc(senderUid);
   const receiverRef = db.collection('users').doc(recipientUid);
   const txRef = db.collection('giftTransactions').doc(String(requestId));
+
   const msgRef = db.collection('rooms')
     .doc(String(roomId))
     .collection('messages')
@@ -340,6 +363,7 @@ app.post('/api/gifts/send', requireAuth, async (req, res) => {
   try {
     const result = await db.runTransaction(async (t) => {
       const existingTx = await t.get(txRef);
+
       if (existingTx.exists) return existingTx.data();
 
       const [senderSnap, receiverSnap] = await Promise.all([
@@ -353,6 +377,7 @@ app.post('/api/gifts/send', requireAuth, async (req, res) => {
 
       const senderData = senderSnap.data() || {};
       const receiverData = receiverSnap.data() || {};
+
       const senderCoins = Number(senderData.coins ?? 0);
       const receiverCoins = Number(receiverData.coins ?? 0);
 
@@ -442,12 +467,14 @@ app.post('/api/gifts/send', requireAuth, async (req, res) => {
     }
 
     console.error('Gift send failed:', error.message);
+
     return res.status(500).json({
       error: 'تعذر إتمام عملية الإهداء'
     });
   }
 });
 
+/* Owner users list */
 app.get('/api/owner/users', requireAuth, requireOwner, async (req, res) => {
   try {
     const [authResult, fsSnap] = await Promise.all([
@@ -456,6 +483,7 @@ app.get('/api/owner/users', requireAuth, requireOwner, async (req, res) => {
     ]);
 
     const fsMap = new Map();
+
     fsSnap.forEach(docSnap => {
       fsMap.set(docSnap.id, docSnap.data() || {});
     });
@@ -483,12 +511,14 @@ app.get('/api/owner/users', requireAuth, requireOwner, async (req, res) => {
     });
   } catch (error) {
     console.error('Users list failed:', error.message);
+
     res.status(500).json({
       error: 'Could not load users'
     });
   }
 });
 
+/* Owner change member level */
 app.post('/api/owner/users/:uid/level', requireAuth, requireOwner, async (req, res) => {
   try {
     const targetUid = req.params.uid;
@@ -527,12 +557,14 @@ app.post('/api/owner/users/:uid/level', requireAuth, requireOwner, async (req, r
     });
   } catch (error) {
     console.error('Level update failed:', error.message);
+
     res.status(500).json({
       error: 'Could not update member level'
     });
   }
 });
 
+/* Not found */
 app.use((req, res) => {
   res.status(404).json({
     error: 'Not found'

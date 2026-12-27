@@ -223,15 +223,16 @@ app.get('/api/me', requireAuth, async (req, res) => {
     const isOwner = req.user.uid === OWNER_UID;
     const snap = await db.collection('users').doc(req.user.uid).get();
     const data = snap.exists ? snap.data() : {};
-
-    res.json({
-      uid: req.user.uid,
-      numericId: data.numericId || '',
-      coins: Number(data.coins ?? 0),
-      isOwner,
-      role: isOwner ? 'owner' : 'member',
-      level: isOwner ? 50 : Number(data.level) || 1
-    });
+    
+  res.json({
+  uid: req.user.uid,
+  ownerUid: OWNER_UID,
+  numericId: data.numericId || '',
+  coins: Number(data.coins ?? 0),
+  isOwner,
+  role: isOwner ? 'owner' : 'member',
+  level: isOwner ? 50 : Number(data.level) || 1
+});
   } catch (error) {
     console.error('User profile failed:', error.message);
 
@@ -563,7 +564,82 @@ app.post('/api/owner/users/:uid/level', requireAuth, requireOwner, async (req, r
     });
   }
 });
+/* WISAL HOST ROOMS */
 
+app.get('/api/host-rooms', requireAuth, async (req, res) => {
+  try {
+    const snap = await db.collection('hostRooms').get();
+
+    const rooms = snap.docs.map(doc => ({
+      ...doc.data(),
+      hostUid: doc.id
+    }));
+
+    res.json({ ok: true, rooms });
+  } catch (error) {
+    console.error('Host rooms list failed:', error.message);
+    res.status(500).json({ error: 'تعذر تحميل غرف المضيفين' });
+  }
+});
+
+app.post('/api/host-rooms/me', requireAuth, async (req, res) => {
+  try {
+    const title = String(req.body?.title || '').trim();
+    const description = String(req.body?.description || '').trim();
+
+    if (title.length < 3 || title.length > 40) {
+      return res.status(400).json({
+        error: 'اسم الغرفة يجب أن يكون بين 3 و40 حرفاً'
+      });
+    }
+
+    if (description.length > 160) {
+      return res.status(400).json({
+        error: 'وصف الغرفة طويل جداً'
+      });
+    }
+
+    const account = await admin.auth().getUser(req.user.uid);
+
+    if (account.disabled) {
+      return res.status(403).json({ error: 'الحساب معطل' });
+    }
+
+    const userDoc = await db.collection('users')
+      .doc(req.user.uid).get();
+
+    const userData = userDoc.exists ? userDoc.data() : {};
+
+    const roomData = {
+      roomId: 'host_' + req.user.uid,
+      hostUid: req.user.uid,
+      hostName: userData.displayName ||
+        userData.name ||
+        account.displayName ||
+        account.email ||
+        'مضيف وصال',
+      hostPhoto: userData.photoURL || '',
+      title,
+      description,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp()
+    };
+
+    const ref = db.collection('hostRooms').doc(req.user.uid);
+    const old = await ref.get();
+
+    if (!old.exists) {
+      roomData.createdAt =
+        admin.firestore.FieldValue.serverTimestamp();
+    }
+
+    await ref.set(roomData, { merge: true });
+
+    res.json({ ok: true, room: roomData });
+  } catch (error) {
+    console.error('Host room save failed:', error.message);
+    res.status(500).json({ error: 'تعذر حفظ الغرفة' });
+  }
+});
 /* Not found */
 app.use((req, res) => {
   res.status(404).json({

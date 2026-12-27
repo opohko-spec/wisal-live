@@ -24,6 +24,9 @@ const IMAGEKIT_PRIVATE_KEY = process.env.IMAGEKIT_PRIVATE_KEY;
 const IMAGEKIT_PUBLIC_KEY = process.env.IMAGEKIT_PUBLIC_KEY;
 const IMAGEKIT_URL_ENDPOINT = process.env.IMAGEKIT_URL_ENDPOINT;
 
+const METERED_USERNAME = process.env.METERED_USERNAME;
+const METERED_CREDENTIAL = process.env.METERED_CREDENTIAL;
+
 if (
   !process.env.FIREBASE_SERVICE_ACCOUNT_JSON ||
   !OWNER_UID ||
@@ -73,7 +76,9 @@ function requireAuth(req, res, next) {
   const match = header.match(/^Bearer\s+(.+)$/i);
 
   if (!match) {
-    return res.status(401).json({ error: 'Authorization token required' });
+    return res.status(401).json({
+      error: 'Authorization token required'
+    });
   }
 
   admin.auth().verifyIdToken(match[1])
@@ -82,13 +87,17 @@ function requireAuth(req, res, next) {
       next();
     })
     .catch(() => {
-      res.status(401).json({ error: 'Invalid or expired login token' });
+      res.status(401).json({
+        error: 'Invalid or expired login token'
+      });
     });
 }
 
 function requireOwner(req, res, next) {
   if (!req.user || req.user.uid !== OWNER_UID) {
-    return res.status(403).json({ error: 'Owner access only' });
+    return res.status(403).json({
+      error: 'Owner access only'
+    });
   }
   next();
 }
@@ -139,8 +148,65 @@ app.get('/api/imagekit/auth', requireAuth, async (req, res) => {
   }
 });
 
+/* Metered TURN configuration - protected endpoint */
+app.get('/api/turn/ice-servers', requireAuth, async (req, res) => {
+  try {
+    if (!METERED_USERNAME || !METERED_CREDENTIAL) {
+      return res.status(503).json({
+        error: 'TURN service is not configured'
+      });
+    }
+
+    const user = await admin.auth().getUser(req.user.uid);
+
+    if (user.disabled) {
+      return res.status(403).json({
+        error: 'Account disabled'
+      });
+    }
+
+    res.set('Cache-Control', 'no-store');
+
+    return res.json({
+      iceServers: [
+        {
+          urls: 'stun:stun.relay.metered.ca:80'
+        },
+        {
+          urls: 'turn:global.relay.metered.ca:80',
+          username: METERED_USERNAME,
+          credential: METERED_CREDENTIAL
+        },
+        {
+          urls: 'turn:global.relay.metered.ca:80?transport=tcp',
+          username: METERED_USERNAME,
+          credential: METERED_CREDENTIAL
+        },
+        {
+          urls: 'turn:global.relay.metered.ca:443',
+          username: METERED_USERNAME,
+          credential: METERED_CREDENTIAL
+        },
+        {
+          urls: 'turns:global.relay.metered.ca:443?transport=tcp',
+          username: METERED_USERNAME,
+          credential: METERED_CREDENTIAL
+        }
+      ]
+    });
+  } catch (error) {
+    console.error('TURN configuration failed:', error.message);
+    return res.status(500).json({
+      error: 'Could not load TURN configuration'
+    });
+  }
+});
+
 app.get('/health', (req, res) => {
-  res.json({ ok: true, service: 'WISAL LIVE API' });
+  res.json({
+    ok: true,
+    service: 'WISAL LIVE API'
+  });
 });
 
 app.get('/api/me', requireAuth, async (req, res) => {
@@ -175,31 +241,51 @@ app.post('/api/owner/activate', requireAuth, requireOwner, async (req, res) => {
       { merge: true }
     );
 
-    res.json({ ok: true, message: 'Owner permissions assigned.' });
+    res.json({
+      ok: true,
+      message: 'Owner permissions assigned.'
+    });
   } catch (error) {
     console.error('Owner activation failed:', error.message);
-    res.status(500).json({ error: 'Could not activate owner permissions' });
+    res.status(500).json({
+      error: 'Could not activate owner permissions'
+    });
   }
 });
 
 app.post('/api/livekit/token', requireAuth, async (req, res) => {
   try {
     const roomName = String(req.body?.roomName || '').trim();
-    if (!roomName || roomName.length > 80 || !/^[a-zA-Z0-9_-]+$/.test(roomName)) {
-      return res.status(400).json({ error: 'Invalid room name' });
+
+    if (
+      !roomName ||
+      roomName.length > 80 ||
+      !/^[a-zA-Z0-9_-]+$/.test(roomName)
+    ) {
+      return res.status(400).json({
+        error: 'Invalid room name'
+      });
     }
 
     const user = await admin.auth().getUser(req.user.uid);
+
     if (user.disabled) {
-      return res.status(403).json({ error: 'Account disabled' });
+      return res.status(403).json({
+        error: 'Account disabled'
+      });
     }
 
     const isOwner = req.user.uid === OWNER_UID;
-    const token = new AccessToken(LIVEKIT_API_KEY, LIVEKIT_API_SECRET, {
-      identity: req.user.uid,
-      name: user.displayName || user.email || 'WISAL Member',
-      ttl: '10m'
-    });
+
+    const token = new AccessToken(
+      LIVEKIT_API_KEY,
+      LIVEKIT_API_SECRET,
+      {
+        identity: req.user.uid,
+        name: user.displayName || user.email || 'WISAL Member',
+        ttl: '10m'
+      }
+    );
 
     token.addGrant({
       roomJoin: true,
@@ -210,10 +296,19 @@ app.post('/api/livekit/token', requireAuth, async (req, res) => {
     });
 
     const jwt = await token.toJwt();
-    res.json({ ok: true, token: jwt, serverUrl: LIVEKIT_URL, roomName, isOwner });
+
+    res.json({
+      ok: true,
+      token: jwt,
+      serverUrl: LIVEKIT_URL,
+      roomName,
+      isOwner
+    });
   } catch (error) {
     console.error('LiveKit token failed:', error.message);
-    res.status(500).json({ error: 'Could not create room access token' });
+    res.status(500).json({
+      error: 'Could not create room access token'
+    });
   }
 });
 
@@ -223,16 +318,24 @@ app.post('/api/gifts/send', requireAuth, async (req, res) => {
   const gift = GIFT_CATALOG[giftId];
 
   if (!roomId || !recipientUid || !gift || !requestId) {
-    return res.status(400).json({ error: 'بيانات الهدية غير مكتملة' });
+    return res.status(400).json({
+      error: 'بيانات الهدية غير مكتملة'
+    });
   }
+
   if (recipientUid === senderUid) {
-    return res.status(400).json({ error: 'لا يمكنك إرسال هدية لنفسك' });
+    return res.status(400).json({
+      error: 'لا يمكنك إرسال هدية لنفسك'
+    });
   }
 
   const senderRef = db.collection('users').doc(senderUid);
   const receiverRef = db.collection('users').doc(recipientUid);
   const txRef = db.collection('giftTransactions').doc(String(requestId));
-  const msgRef = db.collection('rooms').doc(String(roomId)).collection('messages').doc();
+  const msgRef = db.collection('rooms')
+    .doc(String(roomId))
+    .collection('messages')
+    .doc();
 
   try {
     const result = await db.runTransaction(async (t) => {
@@ -243,6 +346,7 @@ app.post('/api/gifts/send', requireAuth, async (req, res) => {
         t.get(senderRef),
         t.get(receiverRef)
       ]);
+
       if (!senderSnap.exists || !receiverSnap.exists) {
         throw new Error('USER_NOT_FOUND');
       }
@@ -259,13 +363,27 @@ app.post('/api/gifts/send', requireAuth, async (req, res) => {
       const nextSenderCoins = senderCoins - gift.cost;
       const nextReceiverCoins = receiverCoins + gift.cost;
       const nextXp = Number(senderData.xp ?? 0) + gift.xp;
+
       const nextLevel =
         senderUid === OWNER_UID
           ? 50
-          : Math.min(50, Math.max(Number(senderData.level ?? 1), Math.floor(nextXp / 500) + 1));
+          : Math.min(
+              50,
+              Math.max(
+                Number(senderData.level ?? 1),
+                Math.floor(nextXp / 500) + 1
+              )
+            );
 
-      t.update(senderRef, { coins: nextSenderCoins, xp: nextXp, level: nextLevel });
-      t.update(receiverRef, { coins: nextReceiverCoins });
+      t.update(senderRef, {
+        coins: nextSenderCoins,
+        xp: nextXp,
+        level: nextLevel
+      });
+
+      t.update(receiverRef, {
+        coins: nextReceiverCoins
+      });
 
       const senderNumericId = senderData.numericId || '----';
       const recipientNumericId = receiverData.numericId || '----';
@@ -282,6 +400,7 @@ app.post('/api/gifts/send', requireAuth, async (req, res) => {
         cost: gift.cost,
         createdAt: admin.firestore.FieldValue.serverTimestamp()
       };
+
       t.set(txRef, record);
 
       t.set(msgRef, {
@@ -297,19 +416,35 @@ app.post('/api/gifts/send', requireAuth, async (req, res) => {
         createdAt: admin.firestore.FieldValue.serverTimestamp()
       });
 
-      return { senderCoins: nextSenderCoins, level: nextLevel, giftName: gift.name, cost: gift.cost };
+      return {
+        senderCoins: nextSenderCoins,
+        level: nextLevel,
+        giftName: gift.name,
+        cost: gift.cost
+      };
     });
 
-    return res.json({ ok: true, ...result });
+    return res.json({
+      ok: true,
+      ...result
+    });
   } catch (error) {
     if (error.message === 'INSUFFICIENT_COINS') {
-      return res.status(409).json({ error: 'رصيد العملات غير كافٍ' });
+      return res.status(409).json({
+        error: 'رصيد العملات غير كافٍ'
+      });
     }
+
     if (error.message === 'USER_NOT_FOUND') {
-      return res.status(404).json({ error: 'المستخدم غير موجود' });
+      return res.status(404).json({
+        error: 'المستخدم غير موجود'
+      });
     }
+
     console.error('Gift send failed:', error.message);
-    return res.status(500).json({ error: 'تعذر إتمام عملية الإهداء' });
+    return res.status(500).json({
+      error: 'تعذر إتمام عملية الإهداء'
+    });
   }
 });
 
@@ -321,10 +456,13 @@ app.get('/api/owner/users', requireAuth, requireOwner, async (req, res) => {
     ]);
 
     const fsMap = new Map();
-    fsSnap.forEach(docSnap => fsMap.set(docSnap.id, docSnap.data() || {}));
+    fsSnap.forEach(docSnap => {
+      fsMap.set(docSnap.id, docSnap.data() || {});
+    });
 
     const users = authResult.users.map(user => {
       const profile = fsMap.get(user.uid) || {};
+
       return {
         uid: user.uid,
         numericId: profile.numericId || '',
@@ -332,14 +470,22 @@ app.get('/api/owner/users', requireAuth, requireOwner, async (req, res) => {
         name: profile.name || user.displayName || '',
         coins: Number(profile.coins ?? 0),
         disabled: user.disabled,
-        level: user.uid === OWNER_UID ? 50 : Number(profile.level ?? user.customClaims?.level) || 1
+        level: user.uid === OWNER_UID
+          ? 50
+          : Number(profile.level ?? user.customClaims?.level) || 1
       };
     });
 
-    res.json({ ok: true, count: users.length, users });
+    res.json({
+      ok: true,
+      count: users.length,
+      users
+    });
   } catch (error) {
     console.error('Users list failed:', error.message);
-    res.status(500).json({ error: 'Could not load users' });
+    res.status(500).json({
+      error: 'Could not load users'
+    });
   }
 });
 
@@ -349,29 +495,48 @@ app.post('/api/owner/users/:uid/level', requireAuth, requireOwner, async (req, r
     const level = req.body?.level;
 
     if (targetUid === OWNER_UID) {
-      return res.status(403).json({ error: 'Owner level cannot be changed' });
+      return res.status(403).json({
+        error: 'Owner level cannot be changed'
+      });
     }
+
     if (!Number.isInteger(level) || level < 1 || level > 50) {
-      return res.status(400).json({ error: 'Level must be an integer from 1 to 50' });
+      return res.status(400).json({
+        error: 'Level must be an integer from 1 to 50'
+      });
     }
 
     const userRecord = await admin.auth().getUser(targetUid);
     const existing = userRecord.customClaims || {};
 
     await Promise.all([
-      admin.auth().setCustomUserClaims(targetUid, { ...existing, level }),
-      db.collection('users').doc(targetUid).set({ level }, { merge: true })
+      admin.auth().setCustomUserClaims(targetUid, {
+        ...existing,
+        level
+      }),
+      db.collection('users').doc(targetUid).set(
+        { level },
+        { merge: true }
+      )
     ]);
 
-    res.json({ ok: true, uid: targetUid, level });
+    res.json({
+      ok: true,
+      uid: targetUid,
+      level
+    });
   } catch (error) {
     console.error('Level update failed:', error.message);
-    res.status(500).json({ error: 'Could not update member level' });
+    res.status(500).json({
+      error: 'Could not update member level'
+    });
   }
 });
 
 app.use((req, res) => {
-  res.status(404).json({ error: 'Not found' });
+  res.status(404).json({
+    error: 'Not found'
+  });
 });
 
 app.listen(PORT, '0.0.0.0', () => {

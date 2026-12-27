@@ -843,6 +843,16 @@ name.textContent=m.senderName||"عضو";
 const text=document.createElement("div");
 text.textContent=m.text||"";
 
+if(m.type==="gift"){
+el.classList.add("gift-message");
+text.textContent="🎁 "+(m.text||"تم إرسال هدية");
+}
+
+if(m.type==="aboud_royal"){
+el.classList.add("gift-message","royal-gift");
+text.textContent="👑✨ "+(m.text||"هدية عبود الملكية");
+}
+
 content.append(name,text);
 el.append(avatar,content);
 $("messages").appendChild(el);

@@ -173,36 +173,11 @@ const IMAGEKIT_UPLOAD_URL="https://upload.imagekit.io/api/v1/files/upload";
 let user=null,profile=null,room=null,chatStop=null,memberStop=null,signalStop=null,stream=null,heartbeat=null,session=null,muted=false;
 const peers=new Map(),seen=new Set();
 const DAILY_REWARD=20;
-
-
 const rtc={iceServers:[
 {urls:"stun:stun.l.google.com:19302"},
-{urls:"stun:stun1.l.google.com:19302"},
-{urls:"stun:stun.relay.metered.ca:80"},
-{
-urls:"turn:global.relay.metered.ca:80",
-username:"ca59688d8d2529a4dd084480",
-credential:"9y50Hq9ztSl0Pmcw
-},
-{
-urls:"turn:global.relay.metered.ca:80?transport=tcp",
-username:"ca59688d8d2529a4dd084480",
-credential:"9y50Hq9ztSl0Pmcw
-},
-{
-urls:"turn:global.relay.metered.ca:443",
-username:"ca59688d8d2529a4dd084480",
-credential:"9y50Hq9ztSl0Pmcw
-},
-{
-urls:"turns:global.relay.metered.ca:443?transport=tcp",
-username:"ca59688d8d2529a4dd084480",
-credential:"9y50Hq9ztSl0Pmcw
-}
+{urls:"stun:stun1.l.google.com:19302"}
 ]};
 
-
-  
 function say(id,t){$(id).textContent=t}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 

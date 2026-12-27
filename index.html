@@ -694,41 +694,19 @@ const btn=$("dailyClaimBtn");
 btn.disabled=true;
 btn.textContent="جارٍ استلام المكافأة...";
 
-const userRef=db.collection("users").doc(user.uid);
-const rewardRef=dailyRef();
-
 try{
-await db.runTransaction(async tx=>{
-const userSnap=await tx.get(userRef);
-const rewardSnap=await tx.get(rewardRef);
-
-if(!userSnap.exists)throw Error("لم يتم العثور على حسابك.");
-
-const currentCoins=Number(userSnap.data().coins??500);
-
-if(rewardSnap.exists){
-const last=rewardSnap.data().lastClaimAt;
-if(last){
-const elapsed=Date.now()-last.toMillis();
-if(elapsed<24*60*60*1000){
-throw Error("لقد استلمت مكافأتك اليومية بالفعل. عد بعد مرور 24 ساعة.");
-}
-}
-}
-
-tx.update(userRef,{coins:currentCoins+DAILY_REWARD});
-tx.set(rewardRef,{
-lastClaimAt:stamp(),
-reward:DAILY_REWARD
-});
+const result=await wisalApi("/api/rewards/daily-claim",{
+method:"POST",
+body:"{}"
 });
 
-const updated=await userRef.get();
-updateCoins(updated.data().coins);
+updateCoins(result.coins);
 say("dailyStatus","🎉 تم استلام 20 عملة وإضافتها إلى رصيدك!");
 say("dailyTaskState","تم الاستلام ✓");
 btn.textContent="تم استلام مكافأة اليوم";
 btn.disabled=true;
+
+await refreshDailyTask();
 
 }catch(e){
 say("dailyStatus",errorText(e));

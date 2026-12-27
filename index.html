@@ -838,6 +838,18 @@ el.prepend(fallback);
 const name=document.createElement("span");
 name.textContent=m.name||"عضو";
 el.append(avatar,name);
+
+el.style.cursor="pointer";
+el.onclick=()=>{
+if(m.uid===user.uid){
+say("giftStatus","لا يمكنك إرسال هدية لنفسك.");
+return;
+}
+selectedGiftRecipient={uid:m.uid,name:m.name||"عضو"};
+say("giftRecipient","🎁 مستلم الهدية: "+selectedGiftRecipient.name);
+say("giftStatus","");
+};
+
 }else{
 const empty=document.createElement("span");
 empty.className="seat-empty";
@@ -850,7 +862,6 @@ el.append(empty,label);
 $("seats").appendChild(el);
 }
 }
-
 $("voiceBtn").onclick=startVoice;
 
 $("muteBtn").onclick=()=>{

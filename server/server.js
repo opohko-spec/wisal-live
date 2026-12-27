@@ -723,6 +723,141 @@ app.post('/api/host-rooms/me', requireAuth, async (req, res) => {
     res.status(500).json({ error: 'تعذر حفظ الغرفة' });
   }
 });
+
+/* Owner Royal Gift - Free for owner only */
+app.post(
+  '/api/gifts/owner-special',
+  requireAuth,
+  requireOwner,
+  async (req, res) => {
+    try {
+      const senderUid = req.user.uid;
+      const roomId = String(req.body?.roomId || '').trim();
+      const recipientUid = String(req.body?.recipientUid || '').trim();
+      const requestId = String(req.body?.requestId || '').trim();
+
+      if (
+        !roomId ||
+        roomId.length > 120 ||
+        roomId.includes('/') ||
+        !recipientUid ||
+        recipientUid === senderUid ||
+        !requestId ||
+        !/^[a-zA-Z0-9_-]{8,120}$/.test(requestId)
+      ) {
+        return res.status(400).json({
+          error: 'بيانات الهدية الملكية غير صحيحة'
+        });
+      }
+
+      const recipientRef = db.collection('users').doc(recipientUid);
+
+      const memberRef = db.collection('voiceRooms')
+        .doc(roomId)
+        .collection('members')
+        .doc(recipientUid);
+
+      const txRef = db.collection('ownerGiftTransactions')
+        .doc(senderUid + '_' + requestId);
+
+      const msgRef = db.collection('rooms')
+        .doc(roomId)
+        .collection('messages')
+        .doc();
+
+      const result = await db.runTransaction(async (tx) => {
+        const oldTx = await tx.get(txRef);
+
+        if (oldTx.exists) {
+          return {
+            alreadySent: true,
+            giftName: 'هدية عبود الملكية'
+          };
+        }
+
+        const [recipientSnap, memberSnap] = await Promise.all([
+          tx.get(recipientRef),
+          tx.get(memberRef)
+        ]);
+
+        if (!recipientSnap.exists) {
+          throw new Error('RECIPIENT_NOT_FOUND');
+        }
+
+        if (!memberSnap.exists) {
+          throw new Error('RECIPIENT_NOT_IN_ROOM');
+        }
+
+        const recipientData = recipientSnap.data() || {};
+
+        const record = {
+          requestId,
+          roomId,
+          senderUid,
+          recipientUid,
+          recipientName:
+            recipientData.name ||
+            recipientData.displayName ||
+            'عضو وصال',
+          giftId: 'aboud_royal',
+          giftName: 'هدية عبود الملكية',
+          cost: 0,
+          createdAt: admin.firestore.FieldValue.serverTimestamp()
+        };
+
+        tx.set(txRef, record);
+
+        tx.set(msgRef, {
+          type: 'gift',
+          giftId: 'aboud_royal',
+          giftName: 'هدية عبود الملكية',
+          cost: 0,
+          senderUid,
+          senderName: 'مالك وصال لايف',
+          recipientUid,
+          recipientName: record.recipientName,
+          text:
+            '👑 مالك وصال لايف أهدى ' +
+            record.recipientName +
+            ' هدية عبود الملكية 👑',
+          createdAt: admin.firestore.FieldValue.serverTimestamp()
+        });
+
+        return {
+          alreadySent: false,
+          giftName: 'هدية عبود الملكية',
+          cost: 0,
+          recipientName: record.recipientName
+        };
+      });
+
+      return res.json({
+        ok: true,
+        ...result
+      });
+
+    } catch (error) {
+      if (error.message === 'RECIPIENT_NOT_FOUND') {
+        return res.status(404).json({
+          error: 'المستلم غير موجود'
+        });
+      }
+
+      if (error.message === 'RECIPIENT_NOT_IN_ROOM') {
+        return res.status(400).json({
+          error: 'يجب أن يكون المستلم داخل الغرفة'
+        });
+      }
+
+      console.error('Owner royal gift failed:', error.message);
+
+      return res.status(500).json({
+        error: 'تعذر إرسال الهدية الملكية'
+      });
+    }
+  }
+);
+
 /* Not found */
 app.use((req, res) => {
   res.status(404).json({

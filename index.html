@@ -39,23 +39,28 @@ h2{font-size:18px;margin:4px 0 14px}
 .roomicon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#8154ad,#382448);font-size:23px}
 .roominfo{flex:1}.roominfo b{display:block}.roominfo small{color:var(--muted);font-size:12px}
 .seats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
-.seat{background:#21192d;border:1px solid #4a3859;border-radius:15px;min-height:82px;padding:9px 3px;text-align:center;font-size:11px;overflow-wrap:anywhere}
-.seat .mic{font-size:22px;display:block;margin-bottom:5px}
+.seat{background:#21192d;border:1px solid #4a3859;border-radius:15px;min-height:100px;padding:9px 3px;text-align:center;font-size:11px;overflow-wrap:anywhere;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
 .seat.mine{border-color:var(--gold);background:#382a3e}
+.seat-avatar{width:43px;height:43px;border-radius:50%;object-fit:cover;border:2px solid #76558d;background:#33243f}
+.seat-empty{font-size:23px;color:var(--gold)}
 .messages{height:38vh;min-height:220px;overflow:auto;background:#100c17;border:1px solid #3c2b49;border-radius:15px;padding:10px}
-.msg{padding:9px 11px;margin:7px 0;background:#281e34;border-radius:12px;max-width:92%;overflow-wrap:anywhere}
-.msg b{color:var(--gold);font-size:12px;display:block;margin-bottom:3px}
+.msg{display:flex;align-items:flex-start;gap:8px;padding:9px 11px;margin:7px 0;background:#281e34;border-radius:12px;max-width:95%;overflow-wrap:anywhere}
 .msg.mine{margin-right:auto;background:#3a2850}
+.msg-avatar{width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#443151}
+.msg-content{min-width:0;flex:1}
+.msg b{color:var(--gold);font-size:12px;display:block;margin-bottom:3px}
 .profileline{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #392b45}
 button:disabled{opacity:.5;cursor:not-allowed}
 .reward-icon{font-size:48px;text-align:center;margin:8px}
 .reward-amount{font-size:30px;font-weight:900;color:var(--gold);text-align:center}
 .task{display:flex;align-items:center;gap:12px;background:#21172c;border:1px solid #443151;border-radius:16px;padding:14px;margin:10px 0}
-.task-icon{font-size:28px}
-.task-info{flex:1}
-.task-info b{display:block}
-.task-info small{color:var(--muted)}
+.task-icon{font-size:28px}.task-info{flex:1}.task-info b{display:block}.task-info small{color:var(--muted)}
 .task-state{font-size:12px;color:var(--gold);white-space:nowrap}
+.profile-photo-area{display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 0 20px}
+.profile-photo{width:112px;height:112px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);background:#33243f}
+.photo-placeholder{width:112px;height:112px;border-radius:50%;border:3px solid var(--gold);background:#33243f;display:grid;place-items:center;font-size:42px}
+.photo-help{font-size:12px;color:var(--muted);text-align:center}
+#photoInput{display:none}
 </style>
 </head>
 <body>
@@ -88,11 +93,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </section>
 
 <section id="tasksPage" class="hidden">
-<div class="hero">
-<strong>🎁 المهام اليومية</strong>
-<p class="muted">ادخل يومياً واحصل على مكافأتك المجانية.</p>
-</div>
-
+<div class="hero"><strong>🎁 المهام اليومية</strong><p class="muted">ادخل يومياً واحصل على مكافأتك المجانية.</p></div>
 <div class="panel">
 <div class="reward-icon">🌟</div>
 <h2 style="text-align:center">مكافأة تسجيل الدخول</h2>
@@ -101,23 +102,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <button class="btn" id="dailyClaimBtn" style="width:100%;margin-top:10px">استلام المكافأة</button>
 <div class="status" id="dailyStatus" style="text-align:center;margin-top:12px">جارٍ فحص المكافأة...</div>
 </div>
-
 <h2>مهام وصال</h2>
-<div class="task">
-<div class="task-icon">📅</div>
-<div class="task-info"><b>تسجيل الدخول اليومي</b><small>مكافأة 20 عملة كل 24 ساعة</small></div>
-<div class="task-state" id="dailyTaskState">قيد الفحص</div>
-</div>
-<div class="task">
-<div class="task-icon">🎙️</div>
-<div class="task-info"><b>زيارة غرفة صوتية</b><small>قريباً</small></div>
-<div class="task-state">قريباً</div>
-</div>
-<div class="task">
-<div class="task-icon">💬</div>
-<div class="task-info"><b>المشاركة في الدردشة</b><small>قريباً</small></div>
-<div class="task-state">قريباً</div>
-</div>
+<div class="task"><div class="task-icon">📅</div><div class="task-info"><b>تسجيل الدخول اليومي</b><small>مكافأة 20 عملة كل 24 ساعة</small></div><div class="task-state" id="dailyTaskState">قيد الفحص</div></div>
+<div class="task"><div class="task-icon">🎙️</div><div class="task-info"><b>زيارة غرفة صوتية</b><small>قريباً</small></div><div class="task-state">قريباً</div></div>
+<div class="task"><div class="task-icon">💬</div><div class="task-info"><b>المشاركة في الدردشة</b><small>قريباً</small></div><div class="task-state">قريباً</div></div>
 <p class="muted">سيتم إضافة مهام أكثر ومكافآت متنوعة في التحديثات القادمة.</p>
 </section>
 
@@ -136,7 +124,16 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </section>
 
 <section id="profilePage" class="hidden">
-<div class="panel"><h2>الملف الشخصي</h2>
+<div class="panel">
+<h2>الملف الشخصي</h2>
+<div class="profile-photo-area">
+<img id="profilePhoto" class="profile-photo hidden" alt="الصورة الشخصية">
+<div id="photoPlaceholder" class="photo-placeholder">👤</div>
+<button class="btn" id="choosePhotoBtn">📷 اختيار صورة من المعرض</button>
+<input id="photoInput" type="file" accept="image/*">
+<div class="photo-help">اختر صورة بصيغة JPG أو PNG أو WebP، بحد أقصى 5 ميغابايت.</div>
+<div class="status" id="photoStatus"></div>
+</div>
 <div class="profileline"><span>البريد</span><b id="profileEmail">-</b></div>
 <div class="profileline"><span>الرصيد</span><b id="profileCoins">500</b></div>
 <button class="btn danger" id="logoutBtn" style="width:100%;margin-top:15px">تسجيل الخروج</button>
@@ -169,9 +166,14 @@ firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();
 const $=id=>document.getElementById(id);
 const stamp=()=>firebase.firestore.FieldValue.serverTimestamp();
+
+const API_BASE="https://wisal-live-server.onrender.com";
+const IMAGEKIT_UPLOAD_URL="https://upload.imagekit.io/api/v1/files/upload";
+
 let user=null,profile=null,room=null,chatStop=null,memberStop=null,signalStop=null,stream=null,heartbeat=null,session=null,muted=false;
 const peers=new Map(),seen=new Set();
 const DAILY_REWARD=20;
+
 const rtc={iceServers:[
 {urls:"stun:stun.l.google.com:19302"},
 {urls:"stun:stun1.l.google.com:19302"}
@@ -179,6 +181,7 @@ const rtc={iceServers:[
 
 function say(id,t){$(id).textContent=t}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
 function errorText(e){
 const c=e.code||"";
 return ({
@@ -203,9 +206,127 @@ $("profileCoins").textContent=n;
 if(profile)profile.coins=n;
 }
 
+/* عرض الصورة الشخصية */
+function setProfilePhoto(url){
+const valid=typeof url==="string"&&url.startsWith("https://ik.imagekit.io/");
+if(valid){
+$("profilePhoto").src=url;
+$("profilePhoto").classList.remove("hidden");
+$("photoPlaceholder").classList.add("hidden");
+}else{
+$("profilePhoto").removeAttribute("src");
+$("profilePhoto").classList.add("hidden");
+$("photoPlaceholder").classList.remove("hidden");
+}
+}
+
+/* رفع الصورة من المعرض إلى ImageKit */
+$("choosePhotoBtn").onclick=()=>{
+if(!$("photoInput").disabled)$("photoInput").click();
+};
+
+$("photoInput").onchange=async()=>{
+const file=$("photoInput").files[0];
+if(!file)return;
+
+if(!file.type.startsWith("image/")){
+say("photoStatus","الرجاء اختيار ملف صورة فقط.");
+$("photoInput").value="";
+return;
+}
+if(file.size>5*1024*1024){
+say("photoStatus","حجم الصورة أكبر من 5 ميغابايت.");
+$("photoInput").value="";
+return;
+}
+if(!user){
+say("photoStatus","سجّل الدخول أولاً.");
+return;
+}
+
+const button=$("choosePhotoBtn");
+button.disabled=true;
+button.textContent="جارٍ رفع الصورة...";
+say("photoStatus","جارٍ تجهيز الصورة ورفعها...");
+
+try{
+const idToken=await user.getIdToken();
+
+const authResponse=await fetch(API_BASE+"/api/imagekit/auth",{
+method:"GET",
+headers:{"Authorization":"Bearer "+idToken}
+});
+
+const authData=await authResponse.json();
+
+if(!authResponse.ok){
+throw new Error(authData.error||"تعذر الحصول على تصريح رفع الصورة.");
+}
+
+const extension=(file.name.split(".").pop()||"jpg").replace(/[^a-zA-Z0-9]/g,"").toLowerCase();
+const form=new FormData();
+
+form.append("file",file);
+form.append("fileName","wisal_"+user.uid+"_"+Date.now()+"."+extension);
+form.append("publicKey",authData.publicKey);
+form.append("token",authData.token);
+form.append("expire",String(authData.expire));
+form.append("signature",authData.signature);
+form.append("folder","/wisal-live/profiles");
+form.append("useUniqueFileName","true");
+
+const uploadResponse=await fetch(IMAGEKIT_UPLOAD_URL,{
+method:"POST",
+body:form
+});
+
+const uploaded=await uploadResponse.json();
+
+if(!uploadResponse.ok||!uploaded.url){
+throw new Error(uploaded.message||uploaded.help||"فشل رفع الصورة إلى ImageKit.");
+}
+
+if(!uploaded.url.startsWith("https://ik.imagekit.io/")){
+throw new Error("رابط الصورة المستلم غير صالح.");
+}
+
+/* حفظ رابط الصورة في ملف المستخدم */
+await db.collection("users").doc(user.uid).update({
+photoURL:uploaded.url,
+photoUpdatedAt:stamp()
+});
+
+profile.photoURL=uploaded.url;
+setProfilePhoto(uploaded.url);
+
+/* تحديث صورة العضو في مقعد المايك إن كان داخل غرفة */
+if(room&&session){
+await memRef().doc(user.uid).set({
+photoURL:uploaded.url
+},{merge:true});
+}
+
+/* تحديث عرض المقاعد */
+if(room)await refreshSeats();
+
+say("photoStatus","تم تغيير صورتك الشخصية بنجاح! 🎉");
+
+}catch(e){
+console.error("Profile photo upload error:",e);
+say("photoStatus",e.message||"تعذر رفع الصورة.");
+}finally{
+button.disabled=false;
+button.textContent="📷 تغيير الصورة";
+$("photoInput").value="";
+}
+};
+
 $("loginBtn").onclick=async()=>{
-try{say("authStatus","جارٍ الدخول...");await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);say("authStatus","")}
-catch(e){say("authStatus",errorText(e))}
+try{
+say("authStatus","جارٍ الدخول...");
+await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);
+say("authStatus","");
+}catch(e){say("authStatus",errorText(e))}
 };
 
 $("registerBtn").onclick=async()=>{
@@ -238,7 +359,14 @@ const ref=db.collection("users").doc(u.uid);
 const s=await ref.get();
 
 if(!s.exists){
-profile={uid:u.uid,email:u.email||"",displayName:u.displayName||"عضو وصال",coins:500,createdAt:stamp()};
+profile={
+uid:u.uid,
+email:u.email||"",
+displayName:u.displayName||"عضو وصال",
+coins:500,
+photoURL:"",
+createdAt:stamp()
+};
 await ref.set(profile);
 }else{
 profile=s.data();
@@ -246,6 +374,7 @@ profile=s.data();
 
 updateCoins(profile.coins??500);
 $("profileEmail").textContent=u.email||"";
+setProfilePhoto(profile.photoURL||"");
 await refreshDailyTask();
 }catch(e){
 say("authStatus","تعذر تحميل الحساب: "+errorText(e));
@@ -379,9 +508,27 @@ if(chatStop)chatStop();
 chatStop=msgRef().orderBy("createdAt","asc").limitToLast(100).onSnapshot(s=>{
 $("messages").innerHTML="";
 s.forEach(d=>{
-const m=d.data(),el=document.createElement("div");
+const m=d.data();
+const el=document.createElement("div");
 el.className="msg"+(m.senderUid===user.uid?" mine":"");
-el.innerHTML="<b>"+esc(m.senderName||"عضو")+"</b>"+esc(m.text);
+
+const avatar=document.createElement("img");
+avatar.className="msg-avatar";
+avatar.alt="";
+avatar.src=m.senderPhotoURL||"";
+avatar.onerror=()=>{avatar.style.visibility="hidden"};
+
+const content=document.createElement("div");
+content.className="msg-content";
+
+const name=document.createElement("b");
+name.textContent=m.senderName||"عضو";
+
+const text=document.createElement("div");
+text.textContent=m.text||"";
+
+content.append(name,text);
+el.append(avatar,content);
 $("messages").appendChild(el);
 });
 $("messages").scrollTop=$("messages").scrollHeight;
@@ -398,7 +545,8 @@ $("sendBtn").disabled=true;
 try{
 await msgRef().add({
 senderUid:user.uid,
-senderName:user.displayName||user.email.split("@")[0],
+senderName:profile?.displayName||user.displayName||user.email.split("@")[0],
+senderPhotoURL:profile?.photoURL||"",
 text:text,
 createdAt:stamp()
 });
@@ -421,9 +569,35 @@ drawSeats(s.docs.map(d=>({uid:d.id,...d.data()})));
 function drawSeats(list){
 $("seats").innerHTML="";
 for(let i=0;i<8;i++){
-const m=list[i],el=document.createElement("div");
+const m=list[i];
+const el=document.createElement("div");
 el.className="seat"+(m&&m.uid===user.uid?" mine":"");
-el.innerHTML='<span class="mic">'+(m?"🎙️":"＋")+'</span>'+esc(m?(m.name||"عضو"):"مقعد فارغ");
+
+if(m){
+const avatar=document.createElement("img");
+avatar.className="seat-avatar";
+avatar.alt="";
+avatar.src=m.photoURL||"";
+avatar.onerror=()=>{
+avatar.style.display="none";
+const fallback=document.createElement("span");
+fallback.className="seat-empty";
+fallback.textContent="🎙️";
+el.prepend(fallback);
+};
+
+const name=document.createElement("span");
+name.textContent=m.name||"عضو";
+el.append(avatar,name);
+}else{
+const empty=document.createElement("span");
+empty.className="seat-empty";
+empty.textContent="＋";
+const label=document.createElement("span");
+label.textContent="مقعد فارغ";
+el.append(empty,label);
+}
+
 $("seats").appendChild(el);
 }
 }
@@ -456,7 +630,8 @@ session=crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random();
 
 await memRef().doc(user.uid).set({
 uid:user.uid,
-name:user.displayName||user.email.split("@")[0],
+name:profile?.displayName||user.displayName||user.email.split("@")[0],
+photoURL:profile?.photoURL||"",
 sessionId:session,
 updatedAt:stamp()
 });

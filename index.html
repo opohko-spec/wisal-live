@@ -419,7 +419,7 @@ async function loadWisalIdentity(){
 try{
 const data=await wisalApi("/api/me");
 isOwner=data.isOwner===true;
-
+$("ownerRoyalGiftBtn").style.display=isOwner?"block":"none";
 $("ownerProfileBadge").innerHTML=isOwner
 ?'<div class="owner-badge">👑 مالك التطبيق</div>'
 :'';

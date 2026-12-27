@@ -1,8 +1,10 @@
+
 'use strict';
 
 const express = require('express');
 const cors = require('cors');
 const admin = require('firebase-admin');
+const crypto = require('crypto');
 const { AccessToken } = require('livekit-server-sdk');
 
 const app = express();
@@ -17,6 +19,10 @@ const ALLOWED_ORIGIN =
 const LIVEKIT_API_KEY = process.env.LIVEKIT_API_KEY;
 const LIVEKIT_API_SECRET = process.env.LIVEKIT_API_SECRET;
 const LIVEKIT_URL = process.env.LIVEKIT_URL;
+
+const IMAGEKIT_PRIVATE_KEY = process.env.IMAGEKIT_PRIVATE_KEY;
+const IMAGEKIT_PUBLIC_KEY = process.env.IMAGEKIT_PUBLIC_KEY;
+const IMAGEKIT_URL_ENDPOINT = process.env.IMAGEKIT_URL_ENDPOINT;
 
 if (
   !process.env.FIREBASE_SERVICE_ACCOUNT_JSON ||
@@ -86,6 +92,52 @@ function requireOwner(req, res, next) {
   }
   next();
 }
+
+/* ImageKit secure upload authentication */
+app.get('/api/imagekit/auth', requireAuth, async (req, res) => {
+  try {
+    if (
+      !IMAGEKIT_PRIVATE_KEY ||
+      !IMAGEKIT_PUBLIC_KEY ||
+      !IMAGEKIT_URL_ENDPOINT
+    ) {
+      return res.status(503).json({
+        error: 'ImageKit is not configured'
+      });
+    }
+
+    const user = await admin.auth().getUser(req.user.uid);
+
+    if (user.disabled) {
+      return res.status(403).json({
+        error: 'Account disabled'
+      });
+    }
+
+    const token = crypto.randomUUID();
+    const expire = Math.floor(Date.now() / 1000) + 30 * 60;
+
+    const signature = crypto
+      .createHmac('sha1', IMAGEKIT_PRIVATE_KEY)
+      .update(token + expire)
+      .digest('hex');
+
+    res.set('Cache-Control', 'no-store');
+
+    return res.json({
+      token,
+      expire,
+      signature,
+      publicKey: IMAGEKIT_PUBLIC_KEY,
+      urlEndpoint: IMAGEKIT_URL_ENDPOINT
+    });
+  } catch (error) {
+    console.error('ImageKit authentication failed:', error.message);
+    return res.status(500).json({
+      error: 'Could not create image upload authentication'
+    });
+  }
+});
 
 app.get('/health', (req, res) => {
   res.json({ ok: true, service: 'WISAL LIVE API' });

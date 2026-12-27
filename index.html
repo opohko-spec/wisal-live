@@ -223,6 +223,7 @@ const DAILY_REWARD=20;
 let isOwner=false;
 let myHostRoom=null;
 let hostRooms=[];
+let selectedGiftRecipient=null;
 
 async function wisalApi(path,options={}){
 if(!user)throw new Error("يجب تسجيل الدخول أولاً.");

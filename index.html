@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -36,8 +35,8 @@ h2{font-size:18px;margin:4px 0 14px}
 .hero{padding:20px;background:linear-gradient(120deg,#39244b,#1a1424);border:1px solid #624574;border-radius:22px;margin-bottom:18px}
 .hero strong{color:var(--gold);font-size:20px}
 .room{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #443151;background:#21172c;border-radius:17px;margin:10px 0}
-.roomicon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#8154ad,#382448);font-size:23px}
-.roominfo{flex:1}.roominfo b{display:block}.roominfo small{color:var(--muted);font-size:12px}
+.roomicon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#8154ad,#382448);font-size:23px;flex-shrink:0}
+.roominfo{flex:1;min-width:0}.roominfo b{display:block}.roominfo small{color:var(--muted);font-size:12px}
 .seats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
 .seat{background:#21192d;border:1px solid #4a3859;border-radius:15px;min-height:100px;padding:9px 3px;text-align:center;font-size:11px;overflow-wrap:anywhere;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
 .seat.mine{border-color:var(--gold);background:#382a3e}
@@ -61,6 +60,18 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .photo-placeholder{width:112px;height:112px;border-radius:50%;border:3px solid var(--gold);background:#33243f;display:grid;place-items:center;font-size:42px}
 .photo-help{font-size:12px;color:var(--muted);text-align:center}
 #photoInput{display:none}
+
+/* إضافات غرف المضيفين والمالك */
+.owner-badge{display:inline-block;background:linear-gradient(135deg,#ffe7a5,#c18a45);color:#281a2e;padding:5px 11px;border-radius:20px;font-size:12px;font-weight:900;margin:7px 0}
+.host-badge{display:inline-block;background:#39264b;color:#e9bd65;border:1px solid #76558d;padding:4px 9px;border-radius:15px;font-size:11px;font-weight:800}
+.host-photo{width:45px;height:45px;border-radius:50%;object-fit:cover;border:2px solid #9a70bd;background:#33243f;flex-shrink:0}
+.host-room-card{display:flex;align-items:center;gap:10px;padding:13px;background:#21172c;border:1px solid #624574;border-radius:17px;margin:10px 0}
+.host-room-info{flex:1;min-width:0}
+.host-room-info b{display:block;color:#f5eaff}
+.host-room-info small{display:block;color:var(--muted);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
+.host-room-actions{display:flex;flex-direction:column;gap:6px}
+.host-room-actions button{padding:9px 11px;font-size:12px}
+.section-note{font-size:12px;color:var(--muted);line-height:1.7}
 </style>
 </head>
 <body>
@@ -87,9 +98,18 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <section id="homePage">
 <div class="hero"><strong>أهلاً بك في وصال ✨</strong><p class="muted">اختر غرفتك وابدأ التواصل.</p></div>
-<h2>الغرف الصوتية</h2>
+
+<h2>الغرف الصوتية العامة</h2>
 <div class="room"><div class="roomicon">🎙️</div><div class="roominfo"><b>سهرة الأصدقاء</b><small>غرفة عامة · صوت ودردشة</small></div><button class="btn" data-room="friends" data-title="سهرة الأصدقاء">دخول</button></div>
 <div class="room"><div class="roomicon">🎵</div><div class="roominfo"><b>نغمات وذكريات</b><small>غرفة عامة · صوت ودردشة</small></div><button class="btn" data-room="music" data-title="نغمات وذكريات">دخول</button></div>
+
+<div class="panel">
+<h2>🏠 غرف المضيفين الخاصة</h2>
+<p class="section-note">لكل مضيف غرفة مستقلة باسمه. يمكنك إنشاء غرفتك الخاصة وتعديل اسمها ووصفها.</p>
+<div id="myHostRoomArea"></div>
+<div id="hostRoomsList"></div>
+<div class="status" id="hostRoomsStatus">جارٍ تحميل غرف المضيفين...</div>
+</div>
 </section>
 
 <section id="tasksPage" class="hidden">
@@ -126,6 +146,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <section id="profilePage" class="hidden">
 <div class="panel">
 <h2>الملف الشخصي</h2>
+<div id="ownerProfileBadge"></div>
 <div class="profile-photo-area">
 <img id="profilePhoto" class="profile-photo hidden" alt="الصورة الشخصية">
 <div id="photoPlaceholder" class="photo-placeholder">👤</div>
@@ -136,6 +157,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </div>
 <div class="profileline"><span>البريد</span><b id="profileEmail">-</b></div>
 <div class="profileline"><span>الرصيد</span><b id="profileCoins">500</b></div>
+<div class="profileline"><span>الصفة</span><b id="profileRole">عضو وصال</b></div>
 <button class="btn danger" id="logoutBtn" style="width:100%;margin-top:15px">تسجيل الخروج</button>
 </div>
 </section>
@@ -173,6 +195,26 @@ const IMAGEKIT_UPLOAD_URL="https://upload.imagekit.io/api/v1/files/upload";
 let user=null,profile=null,room=null,chatStop=null,memberStop=null,signalStop=null,stream=null,heartbeat=null,session=null,muted=false;
 const peers=new Map(),seen=new Set();
 const DAILY_REWARD=20;
+
+/* بيانات الهوية والغرف */
+let isOwner=false;
+let myHostRoom=null;
+let hostRooms=[];
+
+async function wisalApi(path,options={}){
+if(!user)throw new Error("يجب تسجيل الدخول أولاً.");
+const token=await user.getIdToken();
+const headers={
+"Authorization":"Bearer "+token,
+...(options.body?{"Content-Type":"application/json"}:{}),
+...(options.headers||{})
+};
+const response=await fetch(API_BASE+path,{...options,headers});
+let data={};
+try{data=await response.json()}catch(e){}
+if(!response.ok)throw new Error(data.error||"تعذر الاتصال بالخادم.");
+return data;
+}
 
 /* rtc: تم الإبقاء على خوادم STUN الأصلية، وسيتم تحميل TURN من الخادم */
 let rtc={iceServers:[
@@ -348,12 +390,183 @@ say("authStatus","تم إرسال رابط الاستعادة إلى بريدك.
 }catch(e){say("authStatus",errorText(e))}
 };
 
+/* التحقق من المالك من الخادم */
+async function loadWisalIdentity(){
+try{
+const data=await wisalApi("/api/me");
+isOwner=data.isOwner===true;
+
+$("ownerProfileBadge").innerHTML=isOwner
+?'<div class="owner-badge">👑 مالك التطبيق</div>'
+:'';
+
+$("profileRole").textContent=isOwner?"👑 مالك التطبيق":"عضو وصال";
+}catch(e){
+console.warn("Identity check failed:",e);
+isOwner=false;
+$("ownerProfileBadge").innerHTML="";
+$("profileRole").textContent="عضو وصال";
+}
+}
+
+/* عرض غرف المضيفين */
+function renderHostRooms(){
+const list=$("hostRoomsList");
+const mine=$("myHostRoomArea");
+
+mine.innerHTML="";
+list.innerHTML="";
+
+if(myHostRoom){
+const box=document.createElement("div");
+box.className="panel";
+box.innerHTML=
+'<div class="row"><b>غرفتك الخاصة</b><span class="host-badge">مضيف</span></div>'+
+'<div style="font-weight:800;color:var(--gold);margin-top:8px">'+esc(myHostRoom.title)+'</div>'+
+'<p class="muted">'+esc(myHostRoom.description||"غرفتك الخاصة في وصال لايف")+'</p>'+
+'<div class="row"><button class="btn" id="myHostEnterBtn">دخول غرفتي</button><button class="btn secondary" id="editHostRoomBtn">تعديل الغرفة</button></div>';
+mine.appendChild(box);
+
+$("myHostEnterBtn").onclick=()=>enterRoom(myHostRoom.roomId,myHostRoom.title);
+$("editHostRoomBtn").onclick=()=>openHostRoomEditor(true);
+}else{
+const box=document.createElement("div");
+box.className="panel";
+box.innerHTML=
+'<b>ليس لديك غرفة خاصة بعد</b>'+
+'<p class="muted">أنشئ غرفتك وابدأ باستقبال الأعضاء.</p>'+
+'<button class="btn" id="createHostRoomBtn" style="width:100%">＋ إنشاء غرفتي الخاصة</button>';
+mine.appendChild(box);
+$("createHostRoomBtn").onclick=()=>openHostRoomEditor(false);
+}
+
+if(!hostRooms.length){
+list.innerHTML='<p class="muted">لا توجد غرف مضيفين أخرى حالياً.</p>';
+return;
+}
+
+hostRooms.forEach(r=>{
+if(r.hostUid===user.uid)return;
+
+const card=document.createElement("div");
+card.className="host-room-card";
+
+const photo=document.createElement("img");
+photo.className="host-photo";
+photo.alt="";
+photo.src=r.hostPhoto||"";
+photo.onerror=()=>{photo.style.visibility="hidden"};
+
+const info=document.createElement("div");
+info.className="host-room-info";
+
+const title=document.createElement("b");
+title.textContent=r.title||"غرفة مضيف";
+
+const host=document.createElement("small");
+host.textContent="🎙️ "+(r.hostName||"مضيف وصال");
+
+const description=document.createElement("small");
+description.textContent=r.description||"غرفة صوتية خاصة";
+
+info.append(title,host,description);
+
+const actions=document.createElement("div");
+actions.className="host-room-actions";
+
+const enter=document.createElement("button");
+enter.className="btn";
+enter.textContent="دخول";
+enter.onclick=()=>enterRoom(r.roomId,r.title||"غرفة المضيف");
+
+actions.appendChild(enter);
+card.append(photo,info,actions);
+list.appendChild(card);
+});
+}
+
+/* إنشاء وتعديل غرفة المضيف */
+function openHostRoomEditor(editing){
+const old=myHostRoom||{};
+const panel=document.createElement("div");
+panel.className="panel";
+panel.id="hostRoomEditor";
+
+panel.innerHTML=
+'<h2>'+(editing?"تعديل غرفتك الخاصة":"إنشاء غرفتك الخاصة")+'</h2>'+
+'<input id="hostRoomTitleInput" class="field" maxlength="40" placeholder="اسم الغرفة (3 إلى 40 حرفاً)" value="'+esc(old.title||"")+'">'+
+'<input id="hostRoomDescriptionInput" class="field" maxlength="160" placeholder="وصف الغرفة (اختياري)" value="'+esc(old.description||"")+'">'+
+'<div class="row"><button class="btn" id="saveHostRoomBtn">حفظ الغرفة</button><button class="btn secondary" id="cancelHostRoomBtn">إلغاء</button></div>'+
+'<div class="status" id="hostRoomEditorStatus"></div>';
+
+$("myHostRoomArea").prepend(panel);
+
+$("cancelHostRoomBtn").onclick=()=>panel.remove();
+
+$("saveHostRoomBtn").onclick=async()=>{
+const title=$("hostRoomTitleInput").value.trim();
+const description=$("hostRoomDescriptionInput").value.trim();
+
+if(title.length<3||title.length>40){
+say("hostRoomEditorStatus","اسم الغرفة يجب أن يكون بين 3 و40 حرفاً.");
+return;
+}
+if(description.length>160){
+say("hostRoomEditorStatus","الوصف طويل جداً.");
+return;
+}
+
+const btn=$("saveHostRoomBtn");
+btn.disabled=true;
+say("hostRoomEditorStatus","جارٍ حفظ الغرفة...");
+
+try{
+const result=await wisalApi("/api/host-rooms/me",{
+method:"POST",
+body:JSON.stringify({title,description})
+});
+
+myHostRoom=result.room;
+panel.remove();
+await loadHostRooms();
+say("hostRoomsStatus","تم حفظ غرفتك الخاصة بنجاح 🎉");
+}catch(e){
+say("hostRoomEditorStatus",e.message||"تعذر حفظ الغرفة.");
+}finally{
+btn.disabled=false;
+}
+};
+}
+
+/* تحميل قائمة الغرف من الخادم */
+async function loadHostRooms(){
+if(!user)return;
+
+say("hostRoomsStatus","جارٍ تحميل غرف المضيفين...");
+
+try{
+const data=await wisalApi("/api/host-rooms");
+hostRooms=Array.isArray(data.rooms)?data.rooms:[];
+myHostRoom=hostRooms.find(r=>r.hostUid===user.uid)||null;
+renderHostRooms();
+say("hostRoomsStatus","تم تحميل غرف المضيفين.");
+}catch(e){
+console.error("Host rooms loading failed:",e);
+say("hostRoomsStatus","تعذر تحميل غرف المضيفين: "+e.message);
+}
+}
+
 auth.onAuthStateChanged(async u=>{
 user=u;
 $("authView").classList.toggle("hidden",!!u);
 $("appView").classList.toggle("hidden",!u);
 $("tabs").classList.toggle("hidden",!u);
-if(!u)return;
+if(!u){
+isOwner=false;
+myHostRoom=null;
+hostRooms=[];
+return;
+}
 
 /* تحميل إعدادات TURN من الخادم دون تغيير وظائف الصوت */
 try{
@@ -404,6 +617,11 @@ profile=s.data();
 updateCoins(profile.coins??500);
 $("profileEmail").textContent=u.email||"";
 setProfilePhoto(profile.photoURL||"");
+
+/* التحقق من المالك وتحميل الغرف */
+await loadWisalIdentity();
+await loadHostRooms();
+
 await refreshDailyTask();
 }catch(e){
 say("authStatus","تعذر تحميل الحساب: "+errorText(e));
@@ -691,10 +909,8 @@ memRef().doc(user.uid).set({updatedAt:stamp()},{merge:true}).catch(()=>{});
 await refreshSeats();
 
 }catch(e){
-  
 say("voiceStatus","خطأ الصوت: "+(e.message||e.name||String(e)));
 alert("خطأ الصوت: "+(e.message||e.name||String(e)));
-  
 await stopVoice();
 }
 }

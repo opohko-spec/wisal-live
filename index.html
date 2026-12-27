@@ -691,7 +691,10 @@ memRef().doc(user.uid).set({updatedAt:stamp()},{merge:true}).catch(()=>{});
 await refreshSeats();
 
 }catch(e){
-say("voiceStatus","تعذر تشغيل المايك: "+errorText(e));
+  
+say("voiceStatus","خطأ الصوت: "+(e.message||e.name||String(e)));
+alert("خطأ الصوت: "+(e.message||e.name||String(e)));
+  
 await stopVoice();
 }
 }

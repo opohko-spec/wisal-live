@@ -557,7 +557,59 @@ app.post('/api/gifts/send', requireAuth, async (req, res) => {
     });
   }
 });
+/* Public member search for private chat */
+app.get('/api/members/search', requireAuth, async (req, res) => {
+  try {
+    const q = String(req.query.q || '').trim().toLowerCase();
 
+    if (q.length > 40) {
+      return res.status(400).json({
+        error: 'Search text is too long'
+      });
+    }
+
+    const snap = await db.collection('users')
+      .limit(200)
+      .get();
+
+    const members = [];
+
+    snap.forEach(doc => {
+      if (doc.id === req.user.uid) return;
+
+      const data = doc.data() || {};
+      const name = String(
+        data.displayName || data.name || 'عضو وصال'
+      );
+      const numericId = String(data.numericId || '');
+
+      if (
+        q &&
+        !name.toLowerCase().includes(q) &&
+        !numericId.includes(q)
+      ) return;
+
+      members.push({
+        uid: doc.id,
+        name,
+        numericId,
+        photoURL: data.photoURL || ''
+      });
+    });
+
+    return res.json({
+      ok: true,
+      members: members.slice(0, 30)
+    });
+
+  } catch (error) {
+    console.error('Member search failed:', error.message);
+
+    return res.status(500).json({
+      error: 'تعذر تحميل قائمة الأعضاء'
+    });
+  }
+});
 /* Owner users list */
 app.get('/api/owner/users', requireAuth, requireOwner, async (req, res) => {
   try {

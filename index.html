@@ -970,6 +970,300 @@ say("giftStatus",errorText(e));
 $("ownerRoyalGiftBtn").disabled=false;
 }
 };
+  
+/* WISAL LIVE - Private Chat System */
+
+let privateChatStop = null;
+let activePrivateChat = null;
+let privateChatsCache = [];
+let memberSearchTimer = null;
+
+function privateChatsRef(){
+  return db.collection("privateChats");
+}
+
+function privateChatName(chat, otherUid){
+  return chat.memberNames?.[otherUid] || "عضو وصال";
+}
+
+/* البحث عن الأعضاء */
+async function searchPrivateMembers(q){
+  const results = $("memberSearchResults");
+  results.innerHTML = "";
+
+  if(!q){
+    $("memberSearchStatus").textContent =
+      "اكتب اسم العضو أو رقمه للبحث.";
+    return;
+  }
+
+  try{
+    $("memberSearchStatus").textContent = "جارٍ البحث...";
+
+    const data = await wisalApi(
+      "/api/members/search?q=" + encodeURIComponent(q)
+    );
+
+    if(!data.members || !data.members.length){
+      $("memberSearchStatus").textContent =
+        "لم يتم العثور على أعضاء.";
+      return;
+    }
+
+    $("memberSearchStatus").textContent =
+      "نتائج البحث: " + data.members.length;
+
+    data.members.forEach(member=>{
+      const btn = document.createElement("button");
+      btn.className = "btn secondary";
+      btn.style.width = "100%";
+      btn.style.marginTop = "8px";
+
+      btn.textContent =
+        "👤 " + member.name +
+        (member.numericId ? " · " + member.numericId : "");
+
+      btn.onclick = ()=>startPrivateChat(member);
+
+      results.appendChild(btn);
+    });
+
+  }catch(e){
+    $("memberSearchStatus").textContent = errorText(e);
+  }
+}
+
+/* فتح أو إنشاء محادثة */
+async function startPrivateChat(member){
+  if(!user || !member?.uid) return;
+
+  if(member.uid === user.uid){
+    return;
+  }
+
+  try{
+    $("privateChatStatus").textContent =
+      "جارٍ فتح المحادثة...";
+
+    const members = [user.uid, member.uid].sort();
+
+    const existing = await privateChatsRef()
+      .where("members","array-contains",user.uid)
+      .get();
+
+    let chatDoc = null;
+
+    existing.forEach(doc=>{
+      const ids = doc.data().members || [];
+
+      if(ids.length === 2 && ids.includes(member.uid)){
+        chatDoc = doc;
+      }
+    });
+
+    if(!chatDoc){
+      const chatId = members.join("_");
+      const chatRef = privateChatsRef().doc(chatId);
+
+      await chatRef.set({
+        members: members,
+        memberNames: {
+          [user.uid]: profile?.displayName || user.displayName || "عضو وصال",
+          [member.uid]: member.name || "عضو وصال"
+        },
+        createdAt: stamp()
+      });
+
+      chatDoc = await chatRef.get();
+    }
+
+    openPrivateChat(chatDoc.id, chatDoc.data(), member.uid);
+
+  }catch(e){
+    $("privateChatStatus").textContent = errorText(e);
+  }
+}
+
+/* عرض المحادثات */
+async function loadPrivateChats(){
+  if(!user) return;
+
+  const list = $("privateChatsList");
+  list.innerHTML = "جارٍ تحميل المحادثات...";
+
+  try{
+    const snap = await privateChatsRef()
+      .where("members","array-contains",user.uid)
+      .get();
+
+    privateChatsCache = [];
+
+    snap.forEach(doc=>{
+      privateChatsCache.push({
+        id: doc.id,
+        ...doc.data()
+      });
+    });
+
+    privateChatsCache.sort((a,b)=>{
+      const ta = a.lastMessageAt?.toMillis?.() || 0;
+      const tb = b.lastMessageAt?.toMillis?.() || 0;
+      return tb - ta;
+    });
+
+    list.innerHTML = "";
+
+    if(!privateChatsCache.length){
+      list.textContent = "لا توجد محادثات بعد. ابحث عن عضو للبدء.";
+      return;
+    }
+
+    privateChatsCache.forEach(chat=>{
+      const otherUid = chat.members.find(id=>id!==user.uid);
+
+      const btn = document.createElement("button");
+      btn.className = "btn secondary";
+      btn.style.width = "100%";
+      btn.style.marginTop = "8px";
+
+      btn.textContent =
+        "💬 " + privateChatName(chat,otherUid) +
+        " — " + (chat.lastMessage || "ابدأ المحادثة");
+
+      btn.onclick = ()=>{
+        openPrivateChat(chat.id,chat,otherUid);
+      };
+
+      list.appendChild(btn);
+    });
+
+  }catch(e){
+    list.textContent = errorText(e);
+  }
+}
+
+/* فتح المحادثة والاستماع للرسائل */
+function openPrivateChat(chatId,chat,otherUid){
+  activePrivateChat = {
+    id: chatId,
+    otherUid: otherUid
+  };
+
+  $("privateChatPanel").classList.remove("hidden");
+  $("privateChatTitle").textContent =
+    privateChatName(chat,otherUid);
+
+  $("privateMessages").innerHTML = "";
+  $("privateChatStatus").textContent = "";
+
+  if(privateChatStop) privateChatStop();
+
+  privateChatStop = privateChatsRef()
+    .doc(chatId)
+    .collection("messages")
+    .orderBy("createdAt","asc")
+    .limitToLast(100)
+    .onSnapshot(snap=>{
+      const area = $("privateMessages");
+      area.innerHTML = "";
+
+      snap.forEach(doc=>{
+        const m = doc.data();
+
+        const el = document.createElement("div");
+        el.className =
+          "msg" + (m.senderUid===user.uid ? " mine" : "");
+
+        const name = document.createElement("b");
+        name.textContent = m.senderName || "عضو وصال";
+
+        const body = document.createElement("div");
+        body.textContent = m.text || "";
+
+        el.append(name,body);
+        area.appendChild(el);
+      });
+
+      area.scrollTop = area.scrollHeight;
+
+    },e=>{
+      $("privateChatStatus").textContent = errorText(e);
+    });
+}
+
+/* إرسال رسالة خاصة */
+async function sendPrivateMessage(){
+  if(!user || !activePrivateChat) return;
+
+  const input = $("privateMessageInput");
+  const text = input.value.trim();
+
+  if(!text) return;
+
+  const btn = $("sendPrivateMessageBtn");
+  btn.disabled = true;
+
+  try{
+    const chatRef = privateChatsRef().doc(activePrivateChat.id);
+    const batch = db.batch();
+
+    const messageRef = chatRef.collection("messages").doc();
+
+    batch.set(messageRef,{
+      senderUid: user.uid,
+      senderName:
+        profile?.displayName || user.displayName || "عضو وصال",
+      senderPhotoURL: profile?.photoURL || "",
+      text: text,
+      createdAt: stamp()
+    });
+
+    batch.update(chatRef,{
+      lastMessage: text,
+      lastMessageAt: stamp(),
+      lastSenderUid: user.uid
+    });
+
+    await batch.commit();
+
+    input.value = "";
+    $("privateChatStatus").textContent = "";
+
+  }catch(e){
+    $("privateChatStatus").textContent = errorText(e);
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+/* ربط أزرار الرسائل */
+$("memberSearchInput").addEventListener("input",()=>{
+  clearTimeout(memberSearchTimer);
+
+  const q = $("memberSearchInput").value.trim();
+
+  memberSearchTimer = setTimeout(()=>{
+    searchPrivateMembers(q);
+  },400);
+});
+
+$("sendPrivateMessageBtn").onclick = sendPrivateMessage;
+
+$("privateMessageInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter") sendPrivateMessage();
+});
+
+$("backToChatsBtn").onclick = ()=>{
+  if(privateChatStop){
+    privateChatStop();
+    privateChatStop = null;
+  }
+
+  activePrivateChat = null;
+  $("privateChatPanel").classList.add("hidden");
+  loadPrivateChats();
+};
+
 /* الرسائل والغرف */
 function msgRef(){return db.collection("rooms").doc(room).collection("messages")}
 function memRef(){return db.collection("voiceRooms").doc(room).collection("members")}

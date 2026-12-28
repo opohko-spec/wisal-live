@@ -348,8 +348,12 @@ $(x).classList.toggle("hidden",x!==id);
 });
 
 document.querySelectorAll(".tab").forEach(b=>{
-b.classList.toggle("active",b.dataset.page===id);
+  b.classList.toggle("active",b.dataset.page===id);
 });
+
+if(id==="messagesPage" && user){
+  loadPrivateChats();
+}
 }
 
 function updateCoins(value){

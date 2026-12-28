@@ -762,6 +762,83 @@ await refreshDailyTask();
 }
 
 $("dailyClaimBtn").onclick=claimDailyReward;
+  /* لعبة الحظ اليومية */
+function dailyLuckRef(){
+return db.collection("users").doc(user.uid)
+.collection("rewards").doc("dailyLuck");
+}
+
+async function refreshLuckTask(){
+const btn=$("luckPlayBtn");
+if(!btn || !user)return;
+
+btn.disabled=true;
+
+try{
+const snap=await dailyLuckRef().get();
+
+if(!snap.exists){
+btn.disabled=false;
+btn.textContent="🍀 جرّب حظك مجاناً";
+say("luckStatus","محاولتك المجانية جاهزة!");
+return;
+}
+
+const data=snap.data();
+const last=data.lastPlayAt;
+
+if(!last || typeof last.toMillis!=="function"){
+btn.disabled=false;
+btn.textContent="🍀 جرّب حظك مجاناً";
+say("luckStatus","محاولتك المجانية جاهزة!");
+return;
+}
+
+const remaining=24*60*60*1000-(Date.now()-last.toMillis());
+
+if(remaining<=0){
+btn.disabled=false;
+btn.textContent="🍀 جرّب حظك مجاناً";
+say("luckStatus","محاولتك المجانية جاهزة!");
+}else{
+btn.disabled=true;
+btn.textContent="عد بعد مرور 24 ساعة";
+const hours=Math.floor(remaining/3600000);
+const minutes=Math.ceil((remaining%3600000)/60000);
+say("luckStatus","محاولتك التالية بعد "+hours+" ساعة و"+minutes+" دقيقة.");
+}
+}catch(e){
+btn.disabled=false;
+say("luckStatus","تعذر فحص محاولة الحظ.");
+}
+}
+
+async function playDailyLuck(){
+if(!user)return;
+
+const btn=$("luckPlayBtn");
+btn.disabled=true;
+btn.textContent="🍀 جارٍ سحب الجائزة...";
+
+try{
+const result=await wisalApi("/api/luck/daily-play",{
+method:"POST",
+body:"{}"
+});
+
+updateCoins(result.coins);
+say("luckStatus","🎉 ربحت "+result.reward+" عملة! المضاعف: ×"+result.multiplier);
+btn.textContent="تمت محاولة اليوم";
+
+await refreshLuckTask();
+
+}catch(e){
+say("luckStatus",errorText(e));
+await refreshLuckTask();
+}
+}
+
+$("luckPlayBtn").onclick=playDailyLuck;
 /* ربط متجر الهدايا */
 document.querySelectorAll("[data-gift]").forEach(btn=>{
 btn.onclick=async()=>{

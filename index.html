@@ -668,8 +668,8 @@ setProfilePhoto(profile.photoURL||"");
 /* التحقق من المالك وتحميل الغرف */
 await loadWisalIdentity();
 await loadHostRooms();
-
 await refreshDailyTask();
+await refreshLuckTask();
 }catch(e){
 say("authStatus","تعذر تحميل الحساب: "+errorText(e));
 }

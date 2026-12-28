@@ -337,8 +337,19 @@ return ({
 }
 
 function show(id){
-["homePage","roomPage","profilePage","tasksPage"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
-document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+[
+"homePage",
+"roomPage",
+"profilePage",
+"tasksPage",
+"messagesPage"
+].forEach(x=>{
+$(x).classList.toggle("hidden",x!==id);
+});
+
+document.querySelectorAll(".tab").forEach(b=>{
+b.classList.toggle("active",b.dataset.page===id);
+});
 }
 
 function updateCoins(value){

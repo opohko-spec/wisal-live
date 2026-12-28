@@ -207,6 +207,57 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <button class="btn danger" id="logoutBtn" style="width:100%;margin-top:15px">تسجيل الخروج</button>
 </div>
 </section>
+  <!-- WISAL LIVE - Private Messages -->
+<section id="messagesPage" class="hidden">
+
+  <div class="panel">
+    <h2>💬 الرسائل الخاصة</h2>
+    <p class="muted">تواصل مع أعضاء وصال لايف بشكل خاص.</p>
+
+    <input
+      id="memberSearchInput"
+      class="field"
+      type="search"
+      placeholder="ابحث عن عضو بالاسم أو الرقم..."
+      maxlength="40"
+    >
+
+    <div id="memberSearchStatus" class="status">
+      ابحث عن عضو لبدء محادثة جديدة.
+    </div>
+
+    <div id="memberSearchResults"></div>
+  </div>
+
+  <div class="panel">
+    <h2>📨 محادثاتي</h2>
+    <div id="privateChatsList">
+      <div class="muted">لا توجد محادثات محمّلة حالياً.</div>
+    </div>
+  </div>
+
+  <div class="panel hidden" id="privateChatPanel">
+    <div class="row">
+      <button class="btn secondary" id="backToChatsBtn">رجوع</button>
+      <h2 id="privateChatTitle">المحادثة</h2>
+    </div>
+
+    <div id="privateMessages" class="messages"></div>
+
+    <div class="row">
+      <input
+        id="privateMessageInput"
+        class="field"
+        maxlength="1000"
+        placeholder="اكتب رسالتك..."
+      >
+      <button class="btn" id="sendPrivateMessageBtn">إرسال</button>
+    </div>
+
+    <div id="privateChatStatus" class="status"></div>
+  </div>
+
+</section>
 </main>
 </div>
 

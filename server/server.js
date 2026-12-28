@@ -858,6 +858,106 @@ app.post(
   }
 );
 
+/* Daily free luck game - one play per 24 hours */
+app.post('/api/luck/daily-play', requireAuth, async (req, res) => {
+  const uid = req.user.uid;
+  const userRef = db.collection('users').doc(uid);
+  const luckRef = userRef.collection('rewards').doc('dailyLuck');
+  const ledgerRef = db.collection('coinTransactions').doc();
+
+  const prizes = [
+    { max: 70000, multiplier: 1 },
+    { max: 90000, multiplier: 2 },
+    { max: 98000, multiplier: 5 },
+    { max: 99500, multiplier: 10 },
+    { max: 99950, multiplier: 100 },
+    { max: 99999, multiplier: 1000 },
+    { max: 100000, multiplier: 10000 }
+  ];
+
+  try {
+    const result = await db.runTransaction(async (tx) => {
+      const [userSnap, luckSnap] = await Promise.all([
+        tx.get(userRef),
+        tx.get(luckRef)
+      ]);
+
+      if (!userSnap.exists) throw new Error('USER_NOT_FOUND');
+
+      const now = Date.now();
+      const lastPlay = luckSnap.exists
+        ? luckSnap.data().lastPlayAt
+        : null;
+
+      if (lastPlay && typeof lastPlay.toMillis === 'function') {
+        if (now - lastPlay.toMillis() < 24 * 60 * 60 * 1000) {
+          throw new Error('ALREADY_PLAYED');
+        }
+      }
+
+      const currentCoins = Number(userSnap.data().coins || 0);
+
+      if (!Number.isSafeInteger(currentCoins) || currentCoins < 0) {
+        throw new Error('INVALID_BALANCE');
+      }
+
+      const roll = crypto.randomInt(100000);
+      const prize = prizes.find(item => roll < item.max);
+      const reward = prize.multiplier;
+      const newBalance = currentCoins + reward;
+
+      if (!Number.isSafeInteger(newBalance)) {
+        throw new Error('BALANCE_LIMIT');
+      }
+
+      tx.update(userRef, { coins: newBalance });
+
+      tx.set(luckRef, {
+        lastPlayAt: admin.firestore.FieldValue.serverTimestamp(),
+        reward,
+        multiplier: prize.multiplier
+      });
+
+      tx.set(ledgerRef, {
+        uid,
+        type: 'daily_luck_reward',
+        amount: reward,
+        multiplier: prize.multiplier,
+        balanceAfter: newBalance,
+        createdAt: admin.firestore.FieldValue.serverTimestamp()
+      });
+
+      return {
+        coins: newBalance,
+        reward,
+        multiplier: prize.multiplier,
+        nextClaimAt: now + 24 * 60 * 60 * 1000
+      };
+    });
+
+    return res.json({ ok: true, ...result });
+
+  } catch (error) {
+    if (error.message === 'ALREADY_PLAYED') {
+      return res.status(429).json({
+        error: 'لقد استخدمت محاولة الحظ اليوم. عُد بعد مرور 24 ساعة.'
+      });
+    }
+
+    if (error.message === 'USER_NOT_FOUND') {
+      return res.status(404).json({
+        error: 'المستخدم غير موجود'
+      });
+    }
+
+    console.error('Daily luck failed:', error.message);
+
+    return res.status(500).json({
+      error: 'تعذر تنفيذ محاولة الحظ'
+    });
+  }
+});
+
 /* Not found */
 app.use((req, res) => {
   res.status(404).json({
